@@ -1,22 +1,44 @@
+from .routes import login_route, login_route
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager
 import os
-
-db = SQLAlchemy()
-login_manager = LoginManager()
+from .models import Admin
+from .extensions import db, login_manager
+from werkzeug.security import generate_password_hash
 
 def create_app():
-    app = Flask(__name__)
-    # Load config
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    templates_dir = os.path.join(project_root, 'frontend', 'templates')
+    app = Flask(__name__, template_folder=templates_dir)
+    # Loading config
     from config import Config
     app.config.from_object(Config)
     db.init_app(app)
     login_manager.init_app(app)
 
+    login_manager.login_view = 'login.login' 
+    login_manager.login_message_category = 'info'
+
     from . import models
+    @login_manager.user_loader
+    def load_user(user_id):
+        return Admin.query.get(int(user_id))
     with app.app_context():
         db.create_all()
+        # Defining Admin Credentials
+        if not Admin.query.filter_by(username='admin_hp').first():
+            admin_user = Admin(username='admin_hp', password=generate_password_hash('admin123'), role='admin')
+            db.session.add(admin_user)
+            db.session.commit()
+
+
+    from .routes import admin_routes, home_routes, login_route, doctor_routes, patient_routes
+    app.register_blueprint(admin_routes.admin_bp)
+    app.register_blueprint(home_routes.home_bp)
+    app.register_blueprint(login_route.login_bp)
+    app.register_blueprint(doctor_routes.doctor_bp)
+    app.register_blueprint(patient_routes.patient_bp)
+
 
     return app
 

@@ -1,4 +1,4 @@
-from . import db
+from .extensions import db
 from flask_login import UserMixin
 from datetime import datetime
 
@@ -8,6 +8,7 @@ class Admin(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
+    role = db.Column(db.String(50), nullable=False)
 
 # Department / Specialization
 class Department(db.Model):
@@ -27,6 +28,7 @@ class Doctor(UserMixin, db.Model):
     availability = db.Column(db.String(50))
     department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=False)
     appointments = db.relationship('Appointment', backref='doctor', lazy=True)
+    role = db.Column(db.String(50), nullable=False)
 
 # Patient Table
 class Patient(UserMixin, db.Model):
@@ -37,6 +39,7 @@ class Patient(UserMixin, db.Model):
     password = db.Column(db.String(200), nullable=False)
     phone = db.Column(db.String(15))
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
+    role = db.Column(db.String(50), nullable=False)
 
 # Appointment Table
 class Appointment(db.Model):

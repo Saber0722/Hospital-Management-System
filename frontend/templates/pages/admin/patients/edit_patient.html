@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Patient</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 { color: #333; }
+
+        form {
+            width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label { font-weight: bold; }
+
+        input[type="text"], textarea {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #45a049; }
+
+        .back { margin-top: 20px; }
+
+        a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <h1>Edit Patient</h1>
+
+    <form method="POST" onsubmit="confirmEdit(event)">
+        <label for="name">Patient Name:</label>
+        <input type="text" id="name" name="name" value="{{ patient.name }}" required>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" value="{{ patient.email }}" required>
+
+        <label for="phone">Phone Number:</label>
+        <input type="text" id="phone" name="phone" value="{{ patient.phone }}" required>
+    
+        <label for="appointments">Appointments:</label>
+        <input type="text" id="appointments" name="appointments" value="{{ patient.appointments }}" required>
+
+        <label for="is_blacklisted">Is Blacklisted:</label>
+        <input type="text" id="is_blacklisted" name="is_blacklisted" value="{{ patient.is_blacklisted }}" required>
+
+        <button type="submit">Update Patient</button>
+    </form>
+
+    <div class="back">
+        <a href="{{ url_for('admin.admin_manage_patients') }}">← Back to Patients</a>
+    </div>
+
+<script>
+    function confirmEdit(event) {
+        event.preventDefault();
+        if (confirm("Are you sure you want to modify details?")) {
+            event.target.submit();
+        }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    if (status === "success") {
+        alert("Patient updated successfully!");
+    } else if (status === "failed") {
+        alert("Error updating Patient. Please try again.");
+    }
+</script>
+</body>
+</html>

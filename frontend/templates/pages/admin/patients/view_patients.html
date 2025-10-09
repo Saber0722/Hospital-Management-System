@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Patients</title>
+    <style>
+        ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #f2f2f2;
+            display: flex; 
+            gap: 10px;
+        }
+        a {
+            text-decoration: none;
+            color: black;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></li>
+        </ul>
+    </nav>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% set category, message = messages[-1] %}
+             <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <h1>Doctors</h1>
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Appointments</th>
+            <th>Blacklisted</th>
+            <th>Actions</th>
+        </tr>
+        {% for patient in patients %}
+        <tr>
+            <td>{{ patient.id }}</td>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.email }}</td>
+            <td>{{ patient.phone }}</td>
+            <td>{{ patient.appointments }}</td>
+            <td>{{ patient.is_blacklisted }}</td>
+            <td>
+                <button onclick="editPatient('{{ patient.id }}')">Edit</button>
+                <form method="POST" action="{{ url_for('admin.admin_delete_patient', patient_id=patient.id) }}" 
+                onsubmit="return confirm('Are you sure you want to delete this patient?');">
+                <button type="submit">Delete</button>
+        </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <script>
+        function editPatient(patientId) {
+            window.location.href = `/admin/manage_patients/edit_patient/${patientId}`;
+        }
+    </script>
+</body>
+</html>

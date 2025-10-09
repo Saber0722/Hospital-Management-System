@@ -5,6 +5,7 @@ import os
 from .models import Admin
 from .extensions import db, login_manager
 from werkzeug.security import generate_password_hash
+from flask_migrate import Migrate
 
 def create_app():
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -14,6 +15,7 @@ def create_app():
     from config import Config
     app.config.from_object(Config)
     db.init_app(app)
+    migrate = Migrate(app, db)
     login_manager.init_app(app)
 
     login_manager.login_view = 'login.login' 
@@ -24,7 +26,7 @@ def create_app():
     def load_user(user_id):
         return Admin.query.get(int(user_id))
     with app.app_context():
-        db.create_all()
+        # db.create_all()
         # Defining Admin Credentials
         if not Admin.query.filter_by(username='admin_hp').first():
             admin_user = Admin(username='admin_hp', password=generate_password_hash('admin123'), role='admin')

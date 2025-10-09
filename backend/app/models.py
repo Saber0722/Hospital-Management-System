@@ -28,6 +28,7 @@ class Doctor(UserMixin, db.Model):
     availability = db.Column(db.String(50))
     department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=False)
     appointments = db.relationship('Appointment', backref='doctor', lazy=True)
+    is_blacklisted = db.Column(db.Boolean, default=False)
     role = db.Column(db.String(50), nullable=False)
 
 # Patient Table
@@ -39,6 +40,7 @@ class Patient(UserMixin, db.Model):
     password = db.Column(db.String(200), nullable=False)
     phone = db.Column(db.String(15))
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
+    is_blacklisted = db.Column(db.Boolean, default=False)
     role = db.Column(db.String(50), nullable=False)
 
 # Appointment Table

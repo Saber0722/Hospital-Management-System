@@ -44,6 +44,56 @@ def admin_add_doctor():
             return redirect(url_for('admin.admin_add_doctor'))
     return render_template('pages/admin/doctors/add_doctor.html')
 
+# View Doctors
+@admin_bp.route('/admin/manage_doctors/view_doctors')
+@login_required
+def admin_view_doctors():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    doctors = Doctor.query.all()
+    return render_template('pages/admin/doctors/view_doctors.html', doctors=doctors)
+
+# Edit Doctor
+@admin_bp.route('/admin/manage_doctors/edit_doctor/<int:doctor_id>', methods = ['GET', 'POST'])
+@login_required
+def admin_edit_doctor(doctor_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    doctor = Doctor.query.get_or_404(doctor_id)
+    if request.method == 'POST':
+        doctor.name = request.form['name']
+        doctor.email = request.form['email']
+        doctor.department_id = request.form['department_id']
+        doctor.is_blacklisted = request.form['is_blacklisted']
+
+        is_blacklisted_str = request.form.get('is_blacklisted', 'False')
+        doctor.is_blacklisted = True if is_blacklisted_str.lower() == 'true' else False
+        try:
+            db.session.commit()
+            flash('Doctor updated successfully!', 'success')
+            return redirect(url_for('admin.admin_view_doctors'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating doctor: {str(e)}', 'failed')
+            return redirect(url_for('admin.admin_edit_doctor', doctor_id=doctor_id))
+    return render_template('pages/admin/doctors/edit_doctor.html', doctor=doctor)
+
+# Delete Doctor
+@admin_bp.route('/admin/manage_doctors/delete_doctor/<int:doctor_id>', methods=['POST','DELETE'])
+@login_required
+def admin_delete_doctor(doctor_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    doctor = Doctor.query.get_or_404(doctor_id)
+    try:
+        db.session.delete(doctor)
+        db.session.commit()
+        flash('Doctor deleted successfully!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting doctor: {str(e)}', 'failed')
+    return redirect(url_for('admin.admin_manage_doctors'))
+
 # Patients
 
 @admin_bp.route('/admin/manage_patients')
@@ -76,6 +126,57 @@ def admin_add_patient():
             flash(f'Error adding patient: {str(e)}', 'danger')
             return redirect(url_for('admin.admin_add_patient'))
     return render_template('pages/admin/patients/add_patient.html')
+
+# View Patients
+@admin_bp.route('/admin/manage_patients/view_patients')
+@login_required
+def admin_view_patients():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    patients = Patient.query.all()
+    return render_template('pages/admin/patients/view_patients.html', patients=patients)
+
+# Edit Patient
+@admin_bp.route('/admin/manage_patients/edit_patient/<int:patient_id>', methods = ['GET', 'POST'])
+@login_required
+def admin_edit_patient(patient_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    patient = Patient.query.get_or_404(patient_id)
+    if request.method == 'POST':
+        patient.name = request.form['name']
+        patient.email = request.form['email']
+        patient.phone = request.form['phone']
+        patient.is_blacklisted = request.form['is_blacklisted']
+
+        is_blacklisted_str = request.form.get('is_blacklisted', 'False')
+        patient.is_blacklisted = True if is_blacklisted_str.lower() == 'true' else False
+        try:
+            db.session.commit()
+            flash('Patient updated successfully!', 'success')
+            return redirect(url_for('admin.admin_view_patients'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating patient: {str(e)}', 'failed')
+            return redirect(url_for('admin.admin_edit_patient', patient_id=patient_id))
+    return render_template('pages/admin/patients/edit_patient.html', patient=patient)
+
+# Delete Patient
+@admin_bp.route('/admin/manage_patients/delete_patient/<int:patient_id>', methods=['POST','DELETE'])
+@login_required
+def admin_delete_patient(patient_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    patient = Patient.query.get_or_404(patient_id)
+    try:
+        db.session.delete(patient)
+        db.session.commit()
+        flash('Patient deleted successfully!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting patient: {str(e)}', 'failed')
+    return redirect(url_for('admin.admin_manage_patients'))
+
 
 
 # Departments

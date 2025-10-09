@@ -1,4 +1,4 @@
-from ..models import Doctor, Patient
+from ..models import Department, Doctor, Patient, Department
 from ..extensions import db
 from flask import Blueprint, render_template, request, url_for, flash, redirect
 from flask_login import current_user, login_required
@@ -14,7 +14,7 @@ def admin_dashboard():
 # Doctors
 @admin_bp.route('/admin/manage_doctors')
 def admin_manage_doctors():
-    return render_template('pages/admin/manage_doctors.html')
+    return render_template('pages/admin/doctors/manage_doctors.html')
 
 @admin_bp.route('/admin/manage_doctors/add_doctor', methods = ['GET', 'POST'])
 @login_required
@@ -42,13 +42,13 @@ def admin_add_doctor():
             db.session.rollback()
             flash(f'Error adding doctor: {str(e)}', 'danger')
             return redirect(url_for('admin.admin_add_doctor'))
-    return render_template('pages/admin/add_doctor.html')
+    return render_template('pages/admin/doctors/add_doctor.html')
 
 # Patients
 
 @admin_bp.route('/admin/manage_patients')
 def admin_manage_patients():
-    return render_template('pages/admin/manage_patients.html')
+    return render_template('pages/admin/patients/manage_patients.html')
 
 @admin_bp.route('/admin/manage_patients/add_patient', methods = ['GET', 'POST'])
 @login_required
@@ -75,4 +75,75 @@ def admin_add_patient():
             db.session.rollback()
             flash(f'Error adding patient: {str(e)}', 'danger')
             return redirect(url_for('admin.admin_add_patient'))
-    return render_template('pages/admin/add_patient.html')
+    return render_template('pages/admin/patients/add_patient.html')
+
+
+# Departments
+@admin_bp.route('/admin/manage_departments')
+def admin_manage_departments():
+    return render_template('pages/admin/departments/manage_departments.html')
+@admin_bp.route('/admin/manage_departments/add_department', methods = ['GET', 'POST'])
+@login_required
+def admin_add_department():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    if request.method == 'POST':
+        name = request.form['name']
+        description = request.form['description']
+
+        try:
+            new_department = Department(name=name, description=description)
+            db.session.add(new_department)
+            db.session.commit()
+            flash('Department added successfully!', 'success')
+            return redirect(url_for('admin.admin_manage_departments'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error adding department: {str(e)}', 'danger')
+            return redirect(url_for('admin.admin_add_department'))
+    return render_template('pages/admin/departments/add_department.html')
+
+# View Departments
+@admin_bp.route('/admin/manage_departments/view_departments')
+@login_required
+def admin_view_departments():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    departments = Department.query.all()
+    return render_template('pages/admin/departments/view_departments.html', departments=departments)
+
+# Edit department
+@admin_bp.route('/admin/manage_departments/edit_department/<int:department_id>', methods = ['GET', 'POST'])
+@login_required
+def admin_edit_department(department_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    department = Department.query.get_or_404(department_id)
+    if request.method == 'POST':
+        department.name = request.form['name']
+        department.description = request.form['description']
+        try:
+            db.session.commit()
+            flash('Department updated successfully!', 'success')
+            return redirect(url_for('admin.admin_view_departments'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating department: {str(e)}', 'failed')
+            return redirect(url_for('admin.admin_edit_department', department_id=department_id))
+    return render_template('pages/admin/departments/edit_department.html', department=department)
+
+# Delete department
+@admin_bp.route('/admin/manage_departments/delete_department/<int:department_id>', methods=['POST','DELETE'])
+@login_required
+def admin_delete_department(department_id):
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    department = Department.query.get_or_404(department_id)
+    try:
+        db.session.delete(department)
+        db.session.commit()
+        flash('Department deleted successfully!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting department: {str(e)}', 'failed')
+    return redirect(url_for('admin.admin_view_departments'))

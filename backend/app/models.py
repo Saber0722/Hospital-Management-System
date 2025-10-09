@@ -16,7 +16,7 @@ class Department(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True, nullable=False)
     description = db.Column(db.Text)
-    doctors = db.relationship('Doctor', backref='department', lazy=True)
+    doctors = db.relationship('Doctor', backref='department', lazy=True, cascade = "all, delete")
 
 # Doctor Table
 class Doctor(UserMixin, db.Model):

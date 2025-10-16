@@ -3,6 +3,7 @@ from ..extensions import db
 from flask import Blueprint, render_template, request, url_for, flash, redirect
 from flask_login import current_user, login_required
 from werkzeug.security import generate_password_hash
+from sqlalchemy import or_
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -45,13 +46,33 @@ def admin_add_doctor():
     return render_template('pages/admin/doctors/add_doctor.html')
 
 # View Doctors
-@admin_bp.route('/admin/manage_doctors/view_doctors')
+@admin_bp.route('/admin/manage_doctors/view_doctors', methods=['GET'])
 @login_required
 def admin_view_doctors():
-    if not current_user.role == 'admin':
+    if current_user.role != 'admin':
         return "Access Denied", 403
-    doctors = Doctor.query.all()
-    return render_template('pages/admin/doctors/view_doctors.html', doctors=doctors)
+    search = request.args.get('search', '').strip()
+    query = Doctor.query.join(Department)
+    if search:
+        if search.isdigit():
+            query = query.filter(
+                or_(
+                    Doctor.id == int(search),
+                    Doctor.department_id == int(search),
+                    Doctor.name.ilike(f"%{search}%"),
+                    Department.name.ilike(f"%{search}%")
+                )
+            )
+        else:
+            query = query.filter(
+                or_(
+                    Doctor.name.ilike(f"%{search}%"),
+                    Department.name.ilike(f"%{search}%")
+                )
+            )
+    doctors = query.all()
+    return render_template('pages/admin/doctors/view_doctors.html', doctors=doctors, search=search)
+
 
 # Edit Doctor
 @admin_bp.route('/admin/manage_doctors/edit_doctor/<int:doctor_id>', methods = ['GET', 'POST'])
@@ -133,8 +154,23 @@ def admin_add_patient():
 def admin_view_patients():
     if not current_user.role == 'admin':
         return "Access Denied", 403
-    patients = Patient.query.all()
-    return render_template('pages/admin/patients/view_patients.html', patients=patients)
+
+    query = request.args.get('query', '').strip()
+    
+    if query:
+        patients = Patient.query.filter(
+            (Patient.name.ilike(f"%{query}%")) |
+            (Patient.email.ilike(f"%{query}%")) |
+            (Patient.id.cast(db.String).ilike(f"%{query}%"))
+        ).all()
+    else:
+        patients = Patient.query.all()
+
+    return render_template(
+        'pages/admin/patients/view_patients.html',
+        patients=patients,
+        query=query
+    )
 
 # Edit Patient
 @admin_bp.route('/admin/manage_patients/edit_patient/<int:patient_id>', methods = ['GET', 'POST'])

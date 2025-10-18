@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Appointment</title>
+</head>
+<body>
+  <div class="container mt-5">
+    <h3>Add Appointment</h3>
+    <form method="POST">
+    <div class="mb-3">
+      <label>Patient</label>
+      <select name="patient_id" class="form-select" required>
+        <option value="">Select Patient</option>
+        {% for p in patients %}
+          <option value="{{ p.id }}">{{ p.name }} ({{ p.email }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label>Doctor</label>
+      <select name="doctor_id" class="form-select" required>
+        <option value="">Select Doctor</option>
+        {% for d in doctors %}
+          <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label>Date</label>
+      <input type="date" name="date" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label>Time</label>
+      <input type="time" name="time" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Status</label>
+        <select name="status" class="form-select">
+            <option value="Booked" selected>Booked</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add Appointment</button>
+  </form>
+</div>
+
+</body>
+</html>

@@ -1,8 +1,8 @@
 from .routes import login_route, login_route
-from flask import Flask
+from flask import Flask, session
 from flask_sqlalchemy import SQLAlchemy
 import os
-from .models import Admin
+from .models import Admin, Doctor, Patient
 from .extensions import db, login_manager
 from werkzeug.security import generate_password_hash
 from flask_migrate import Migrate
@@ -24,7 +24,25 @@ def create_app():
     from . import models
     @login_manager.user_loader
     def load_user(user_id):
-        return Admin.query.get(int(user_id))
+        # Try Admin first
+        user = Admin.query.get(int(user_id))
+        if user:
+            return user
+
+        # Try Doctor
+        user = Doctor.query.get(int(user_id))
+        if user:
+            return user
+
+        # Try Patient
+        user = Patient.query.get(int(user_id))
+        if user:
+            return user
+
+        return None
+
+
+
     with app.app_context():
         # db.create_all()
         # Defining Admin Credentials

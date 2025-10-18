@@ -1,9 +1,11 @@
-from ..models import Department, Doctor, Patient, Department
+from ..models import Department, Doctor, Patient, Department, Appointment, Treatment
 from ..extensions import db
 from flask import Blueprint, render_template, request, url_for, flash, redirect
 from flask_login import current_user, login_required
 from werkzeug.security import generate_password_hash
 from sqlalchemy import or_
+from datetime import datetime
+
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -219,6 +221,7 @@ def admin_delete_patient(patient_id):
 @admin_bp.route('/admin/manage_departments')
 def admin_manage_departments():
     return render_template('pages/admin/departments/manage_departments.html')
+
 @admin_bp.route('/admin/manage_departments/add_department', methods = ['GET', 'POST'])
 @login_required
 def admin_add_department():
@@ -284,3 +287,105 @@ def admin_delete_department(department_id):
         db.session.rollback()
         flash(f'Error deleting department: {str(e)}', 'failed')
     return redirect(url_for('admin.admin_view_departments'))
+
+# Appointments
+# Manage Appointments
+@admin_bp.route('/admin/manage_appointments')
+@login_required
+def admin_manage_appointments():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    return render_template('pages/admin/appointments/manage_appointments.html')
+
+# View Appointments
+@admin_bp.route('/admin/manage_appointments/view_appointments')
+@login_required
+def admin_view_appointments():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    appointments = Appointment.query.join(Patient).join(Doctor).add_columns(
+        Appointment.id,
+        Patient.name.label('patient_name'),
+        Doctor.name.label('doctor_name'),
+        Appointment.date,
+        Appointment.time,
+        Appointment.status
+    ).all()
+    return render_template('pages/admin/appointments/view_appointments.html', appointments=appointments)
+
+# Add Appointments
+@admin_bp.route('/admin/manage_appointments/add_appointments', methods = ['GET', 'POST'])
+@login_required
+def admin_add_appointment():
+    if not current_user.role == 'admin':
+        return "Access Denied", 403
+    if request.method == 'POST':
+        patient_id = request.form['patient_id']
+        doctor_id = request.form['doctor_id']
+        date = request.form['date']
+        time = request.form['time']
+        status = request.form['status']
+        date = datetime.strptime(request.form['date'], "%Y-%m-%d").date()
+        time = datetime.strptime(request.form['time'], "%H:%M").time()
+        try:
+            new_appointment = Appointment(patient_id=patient_id, doctor_id=doctor_id, date=date, time=time, status=status)
+            db.session.add(new_appointment)
+            db.session.commit()
+            flash('Appointment added successfully!', 'success')
+            return redirect(url_for('admin.admin_view_appointments'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error adding appointment: {str(e)}', 'danger')
+            return redirect(url_for('admin.admin_add_appointment'))
+    patients = Patient.query.all()
+    doctors = Doctor.query.all()
+    return render_template('pages/admin/appointments/add_appointments.html', patients=patients, doctors=doctors)
+
+# Edit Appointment
+@admin_bp.route('/admin/manage_appointments/edit_appointment/<int:appointment_id>', methods=['GET', 'POST'])
+@login_required
+def admin_edit_appointment(appointment_id):
+    if current_user.role != 'admin':
+        return "Access Denied", 403
+    appointment = Appointment.query.get_or_404(appointment_id)
+    patients = Patient.query.all()
+    doctors = Doctor.query.all()
+    if request.method == 'POST':
+        appointment.patient_id = request.form['patient_id']
+        appointment.doctor_id = request.form['doctor_id']
+        appointment.date = request.form['date']
+        appointment.time = request.form['time']
+        appointment.status = request.form['status']
+        try:
+            db.session.commit()
+            flash('Appointment updated successfully!', 'success')
+            return redirect(url_for('admin.admin_view_appointments'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating appointment: {str(e)}', 'danger')
+            return redirect(url_for('admin.admin_edit_appointment', appointment_id=appointment_id))
+    return render_template(
+        'pages/admin/appointments/edit_appointment.html',
+        appointment=appointment,
+        patients=patients,
+        doctors=doctors
+    )
+
+
+# Delete Appointment
+@admin_bp.route('/admin/manage_appointments/delete_appointment/<int:appointment_id>', methods=['POST'])
+@login_required
+def admin_delete_appointment(appointment_id):
+    if current_user.role != 'admin':
+        return "Access Denied", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+    try:
+        db.session.delete(appointment)
+        db.session.commit()
+        flash('Appointment deleted successfully!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting appointment: {str(e)}', 'danger')
+
+    return redirect(url_for('admin.admin_view_appointments'))

@@ -41,6 +41,8 @@ def login():
             return redirect(url_for('login.login'))
     return render_template('login.html')
 
+
+
 @login_bp.route('/logout')
 def logout():
     flash('You have been logged out.', 'info')

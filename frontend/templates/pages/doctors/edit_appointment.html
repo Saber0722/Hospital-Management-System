@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{% if treatment %}Edit{% else %}Add{% endif %} Treatment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+</head>
+<body>
+  <div class="container mt-5">
+    <h3>{% if treatment %}Edit{% else %}Add{% endif %} Treatment for Appointment #{{ appointment.id }}</h3>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Diagnosis</label>
+        <textarea name="diagnosis" class="form-control">{{ treatment.diagnosis if treatment else '' }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Prescription</label>
+        <textarea name="prescription" class="form-control">{{ treatment.prescription if treatment else '' }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Treatment</label>
+        <textarea name="treatment" class="form-control">{{ treatment.treatment if treatment else '' }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control">{{ treatment.notes if treatment else '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-success">Save</button>
+      <a href="{{ url_for('doctor_bp.view_appointments') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

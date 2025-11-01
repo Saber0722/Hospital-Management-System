@@ -8,7 +8,9 @@ class Admin(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
-    role = db.Column(db.String(50), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default='admin')
+    def get_id(self):
+        return f"admin-{self.id}"
 
 # Department / Specialization
 class Department(db.Model):
@@ -29,7 +31,9 @@ class Doctor(UserMixin, db.Model):
     department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=False)
     appointments = db.relationship('Appointment', backref='doctor', lazy=True)
     is_blacklisted = db.Column(db.Boolean, default=False)
-    role = db.Column(db.String(50), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default='doctor')
+    def get_id(self):
+        return f"doctor-{self.id}"
 
 # Patient Table
 class Patient(UserMixin, db.Model):
@@ -41,7 +45,9 @@ class Patient(UserMixin, db.Model):
     phone = db.Column(db.String(15))
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
     is_blacklisted = db.Column(db.Boolean, default=False)
-    role = db.Column(db.String(50), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default='patient')
+    def get_id(self):
+        return f"patient-{self.id}"
 
 # Appointment Table
 class Appointment(db.Model):

@@ -1,8 +1,8 @@
-from httpx import request
-from flask import Blueprint, render_template, flash, redirect, url_for
+from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from ..extensions import db
 from ..models import Doctor, Patient, Appointment, Treatment
+from datetime import datetime, timedelta
 doctor_bp = Blueprint('doctor', __name__)
 
 @doctor_bp.route('/doctor/dashboard')
@@ -11,52 +11,63 @@ def doctor_dashboard():
     return render_template('dashboards/doctor.html')
 
 
-# View Apppointments
-@doctor_bp.route('/doctor/view_appointments')
-# @login_required
-def doctor_view_appointments():
-    if current_user.role != 'doctor':
-        flash("Access Denied", "danger")
-        return redirect(url_for('doctor.doctor_dashboard'))
-    appointments = Appointment.query.filter_by(doctor_id=current_user.id).all()
-    return render_template('pages/doctors/view_appointments.html', appointments=appointments)
-
-# Edit Appointment
-@doctor_bp.route('/doctor/edit_appointment/<int:appointment_id>', methods=['GET', 'POST'])
+# View Appointments
+@doctor_bp.route('/doctor/appointments', methods=['GET'])
 @login_required
-def manage_treatment(appointment_id):
+def doctor_view_appointments():
+    print("DEBUG doctor login:", current_user.__class__.__name__, getattr(current_user, 'role', None))
+
+    # Only doctors can access
     if current_user.role != 'doctor':
-        flash("Access Denied", "danger")
-        return redirect(url_for('doctor.doctor_dashboard'))
+        return "Access Denied", 403
+
+    # Get selected status filter from query params
+    status_filter = request.args.get('status', 'All')
+
+    # Base query for doctor
+    query = Appointment.query.filter_by(doctor_id=current_user.id)
+
+    # Apply filter if not 'All'
+    if status_filter != 'All':
+        query = query.filter(Appointment.status == status_filter)
+
+    # Fetch and order
+    appointments = query.order_by(Appointment.date.asc(), Appointment.time.asc()).all()
+
+    print(f"Doctor ID: {current_user.id}")
+    print(f"Appointments found: {len(appointments)}")
+
+    return render_template(
+        'pages/doctors/view_appointments.html',
+        appointments=appointments,
+        status_filter=status_filter
+    )
+
+
+
+# Update Appointment Status (Confirmed / Completed / Cancelled)
+@doctor_bp.route('/doctor/appointments/update_status/<int:appointment_id>', methods=['POST'])
+@login_required
+def doctor_update_appointment_status(appointment_id):
+    if current_user.role != 'doctor':
+        return "Access Denied", 403
 
     appointment = Appointment.query.get_or_404(appointment_id)
-    treatment = appointment.treatment
+    if appointment.doctor_id != current_user.id:
+        return "Unauthorized", 403
 
-    if request.method == 'POST':
-        diagnosis = request.form.get('diagnosis')
-        prescription = request.form.get('prescription')
-        treatment_text = request.form.get('treatment')
-        notes = request.form.get('notes')
-        if treatment:
-            treatment.diagnosis = diagnosis
-            treatment.prescription = prescription
-            treatment.treatment = treatment_text
-            treatment.notes = notes
-            flash("Treatment updated successfully!", "success")
-        else:
-            new_treatment = Treatment(
-                appointment_id=appointment.id,
-                diagnosis=diagnosis,
-                prescription=prescription,
-                treatment=treatment_text,
-                notes=notes
-            )
-            db.session.add(new_treatment)
-            flash("Treatment added successfully!", "success")
-        db.session.commit()
-        return redirect(url_for('doctor_bp.view_appointments'))
+    new_status = request.form.get('status').capitalize()  # ✅ Ensures “completed” → “Completed”
+    valid_statuses = ['Completed', 'Cancelled', 'Booked']
 
-    return render_template('doctor/edit_appointment.html', appointment=appointment, treatment=treatment)
+    if new_status not in valid_statuses:
+        flash("Invalid status update.", "danger")
+        return redirect(url_for('doctor.doctor_view_appointments'))
+
+    appointment.status = new_status
+    db.session.commit()
+    flash(f"Appointment marked as {new_status}.", "success")
+
+    return redirect(url_for('doctor.doctor_view_appointments'))
 
 @doctor_bp.route('/doctor/view_patients')
 @login_required

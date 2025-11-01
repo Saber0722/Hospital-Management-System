@@ -1,49 +1,51 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_user
+from flask_login import login_user, logout_user
+from werkzeug.security import check_password_hash
 from ..models import Admin, Doctor, Patient
-from ..extensions import db
-from werkzeug.security import check_password_hash  
 
 login_bp = Blueprint('login', __name__)
 
 @login_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        role = request.form['role']
-        username = request.form['username']
-        password = request.form['password']
+        role = request.form.get('role')
+        username = request.form.get('username')
+        password = request.form.get('password')
 
-        admin = Admin.query.filter_by(username=username).first()
-        if admin and check_password_hash(admin.password, password):
-            login_user(admin)
-            flash('Login successful!', 'success')
-            return redirect(url_for('admin.admin_dashboard'))
+        user = None
+        # Match the correct field per role
+        if role == 'admin':
+            user = Admin.query.filter_by(username=username).first()
+        elif role == 'doctor':
+            user = Doctor.query.filter_by(name=username).first()
+        elif role == 'patient':
+            user = Patient.query.filter_by(name=username).first()
         else:
-                flash('Invalid username or password', 'danger')
-        if role == 'doctor':
-            doctor = Doctor.query.filter_by(name=username).first()
-            if doctor and check_password_hash(doctor.password, password):
-                login_user(doctor)
-                flash('Login successful!', 'success')
+            flash("Invalid role selected.", "danger")
+            return redirect(url_for('login.login'))
+
+        if user and check_password_hash(user.password, password):
+            print(f"✅ Login successful for: {user.role}, ID={user.id}")
+            login_user(user)
+            print(f"🔐 Flask-Login current_user after login: {user.role}-{user.id}")
+            flash(f"{role.capitalize()} login successful!", "success")
+
+
+            # Redirect based on role
+            if role == 'admin':
+                return redirect(url_for('admin.admin_dashboard'))
+            elif role == 'doctor':
                 return redirect(url_for('doctor.doctor_dashboard'))
             else:
-                flash('Invalid username or password', 'danger')
-        elif role == 'patient':
-            patient = Patient.query.filter_by(name=username).first()
-            if patient and check_password_hash(patient.password, password):
-                login_user(patient)
-                flash('Login successful!', 'success')
                 return redirect(url_for('patient.patient_dashboard'))
-            else:
-                flash('Invalid username or password', 'danger')
         else:
-            flash('Invalid role selected', 'danger')
-            return redirect(url_for('login.login'))
-    return render_template('login.html')
+            flash("Invalid credentials.", "danger")
 
+    return render_template('login.html')
 
 
 @login_bp.route('/logout')
 def logout():
+    logout_user()
     flash('You have been logged out.', 'info')
     return redirect(url_for('login.login'))

@@ -1,4 +1,4 @@
-from .routes import login_route, login_route
+from .routes import login_route, admin_routes, doctor_routes, patient_routes, home_routes
 from flask import Flask, session
 from flask_sqlalchemy import SQLAlchemy
 import os
@@ -24,21 +24,18 @@ def create_app():
     from . import models
     @login_manager.user_loader
     def load_user(user_id):
-        # Try Admin first
-        user = Admin.query.get(int(user_id))
-        if user:
-            return user
+        print(f"👤 load_user called for {user_id}")
+        if not user_id:
+            return None
+        role, id_str = user_id.split("-", 1)
+        user_id = int(id_str)
 
-        # Try Doctor
-        user = Doctor.query.get(int(user_id))
-        if user:
-            return user
-
-        # Try Patient
-        user = Patient.query.get(int(user_id))
-        if user:
-            return user
-
+        if role == "admin":
+            return Admin.query.get(user_id)
+        elif role == "doctor":
+            return Doctor.query.get(user_id)
+        elif role == "patient":
+            return Patient.query.get(user_id)
         return None
 
 

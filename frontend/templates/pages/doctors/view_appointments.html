@@ -39,10 +39,7 @@
                   {% endif %}
                 </td>
                 <td>
-                  <a href="{{ url_for('doctor.manage_treatment', appointment_id=appt.id) }}"
-                     class="btn btn-sm {% if appt.treatment %}btn-outline-primary{% else %}btn-primary{% endif %}">
-                    {% if appt.treatment %}Edit{% else %}Add{% endif %} Treatment
-                  </a>
+                  
                 </td>
               </tr>
             {% else %}

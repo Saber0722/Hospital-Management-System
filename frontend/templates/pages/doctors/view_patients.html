@@ -3,32 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Patients</title>
+    <title>My Patients</title>
     <style>
-        ul {
-            list-style-type: none;
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f9fb;
             margin: 0;
             padding: 0;
+        }
+
+        header {
+            background-color: #1976d2;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            border-radius: 10px;
             overflow: hidden;
-            background-color: #f2f2f2;
-            display: flex; 
-            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
-        a {
+
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #2196f3;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .btn {
+            background-color: #1976d2;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
             text-decoration: none;
-            color: black;
+            transition: 0.2s ease;
         }
-        a:hover {
-            text-decoration: underline;
+
+        .btn:hover {
+            background-color: #125ea7;
+        }
+
+        .no-data {
+            text-align: center;
+            margin: 50px;
+            font-size: 18px;
+            color: #555;
+        }
+
+        .back-link {
+            display: block;
+            width: fit-content;
+            margin: 20px auto;
+            padding: 10px 16px;
+            background-color: #2196f3;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background-color: #1769aa;
         }
     </style>
 </head>
 <body>
-    <h1>View Patients</h1>
-    <ul>
-        <li> dummy 1</li>
-        <li> dummy 2</li>
-        <li> dummy 3</li>
-    </ul>
+    <header>
+        <h1>Patients Assigned to You</h1>
+    </header>
+
+    {% if patients %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Blacklisted</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.id }}</td>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.phone or 'N/A' }}</td>
+                <td>{{ 'Yes' if patient.is_blacklisted else 'No' }}</td>
+                <td>
+                    <a href="{{ url_for('doctor.view_patient_history', patient_id=patient.id) }}" class="btn">View History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-data">
+        <p>No patients assigned to you yet.</p>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('doctor.doctor_dashboard') }}" class="back-link">← Back to Dashboard</a>
 </body>
 </html>

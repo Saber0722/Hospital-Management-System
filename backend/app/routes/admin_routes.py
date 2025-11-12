@@ -185,8 +185,8 @@ def admin_edit_patient(patient_id):
         patient.name = request.form['name']
         patient.email = request.form['email']
         patient.phone = request.form['phone']
-        patient.is_blacklisted = request.form['is_blacklisted']
-
+        patient.doctor_id = int(request.form['doctor_id']) if request.form['doctor_id'] else None
+        patient.medical_history = request.form['medical_history']
         is_blacklisted_str = request.form.get('is_blacklisted', 'False')
         patient.is_blacklisted = True if is_blacklisted_str.lower() == 'true' else False
         try:

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ patient.name }} - Medical History</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #1976d2;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            background-color: white;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .details {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .details strong {
+            color: #1976d2;
+        }
+
+        .history-box {
+            background-color: #f1f1f1;
+            border-left: 5px solid #1976d2;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+
+        a.back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: white;
+            background-color: #1976d2;
+            padding: 8px 14px;
+            border-radius: 6px;
+        }
+
+        a.back-link:hover {
+            background-color: #125ea7;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>{{ patient.name }}'s Medical History</h1>
+    </header>
+
+    <div class="container">
+        <div class="details">
+            <p><strong>Email:</strong> {{ patient.email }}</p>
+            <p><strong>Phone:</strong> {{ patient.phone or 'N/A' }}</p>
+        </div>
+
+        <h2>Medical History</h2>
+        <div class="history-box">
+            {{ patient.medical_history or "No prior medical history." }}
+        </div>
+
+        <a href="{{ url_for('doctor.doctor_view_patients') }}" class="back-link">← Back to Patients</a>
+    </div>
+</body>
+</html>

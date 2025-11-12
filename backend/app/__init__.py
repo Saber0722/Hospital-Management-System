@@ -41,7 +41,7 @@ def create_app():
 
 
     with app.app_context():
-        # db.create_all()
+        db.create_all() 
         # Defining Admin Credentials
         if not Admin.query.filter_by(username='admin_hp').first():
             admin_user = Admin(username='admin_hp', password=generate_password_hash('admin123'), role='admin')

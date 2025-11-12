@@ -3,16 +3,16 @@ from flask_login import login_required, current_user
 from ..extensions import db
 from ..models import Doctor, Patient, Appointment, Treatment
 from datetime import datetime, timedelta
-doctor_bp = Blueprint('doctor', __name__)
+doctor_bp = Blueprint('doctor', __name__, url_prefix='/doctor')
 
-@doctor_bp.route('/doctor/dashboard')
+@doctor_bp.route('/dashboard')
 @login_required
 def doctor_dashboard():
     return render_template('dashboards/doctor.html')
 
 
 # View Appointments
-@doctor_bp.route('/doctor/appointments', methods=['GET'])
+@doctor_bp.route('/appointments', methods=['GET'])
 @login_required
 def doctor_view_appointments():
     print("DEBUG doctor login:", current_user.__class__.__name__, getattr(current_user, 'role', None))
@@ -46,7 +46,7 @@ def doctor_view_appointments():
 
 
 # Update Appointment Status (Confirmed / Completed / Cancelled)
-@doctor_bp.route('/doctor/appointments/update_status/<int:appointment_id>', methods=['POST'])
+@doctor_bp.route('/appointments/update_status/<int:appointment_id>', methods=['POST'])
 @login_required
 def doctor_update_appointment_status(appointment_id):
     if current_user.role != 'doctor':
@@ -56,7 +56,7 @@ def doctor_update_appointment_status(appointment_id):
     if appointment.doctor_id != current_user.id:
         return "Unauthorized", 403
 
-    new_status = request.form.get('status').capitalize()  # ✅ Ensures “completed” → “Completed”
+    new_status = request.form.get('status').capitalize()
     valid_statuses = ['Completed', 'Cancelled', 'Booked']
 
     if new_status not in valid_statuses:
@@ -69,7 +69,7 @@ def doctor_update_appointment_status(appointment_id):
 
     return redirect(url_for('doctor.doctor_view_appointments'))
 
-@doctor_bp.route('/doctor/view_patients')
+@doctor_bp.route('/view_patients')
 @login_required
 def doctor_view_patients():
     if current_user.role != 'doctor':
@@ -78,7 +78,41 @@ def doctor_view_patients():
     patients = Patient.query.filter_by(doctor_id=current_user.id).all()
     return render_template('pages/doctors/view_patients.html', patients=patients)
 
-@doctor_bp.route('/doctor/self_availability')
+@doctor_bp.route('/patient/<int:patient_id>/history')
+@login_required
+def view_patient_history(patient_id):
+    if current_user.role != 'doctor':
+        flash("Access Denied", "danger")
+        return redirect(url_for('main.index'))
+    patient = Patient.query.filter_by(id=patient_id, doctor_id=current_user.id).first()
+    if not patient:
+        flash("Patient not found or not assigned to you.", "danger")
+        return redirect(url_for('doctor.doctor_view_patients'))
+    return render_template('pages/doctors/patient_history.html', patient=patient)
+
+
+@doctor_bp.route('/self_availability', methods=['GET', 'POST'])
 @login_required
 def doctor_self_availability():
-    return render_template('pages/doctors/self_availability.html')
+    if current_user.role != 'doctor':
+        flash("Access Denied", "danger")
+        return redirect(url_for('main.index'))
+
+    doctor = Doctor.query.get(current_user.id)
+
+    if request.method == 'POST':
+        new_availability = request.form.get('availability', '').strip()
+
+        if not new_availability:
+            flash("Availability cannot be empty.", "warning")
+            return redirect(url_for('doctor.doctor_self_availability'))
+
+        doctor.availability = new_availability
+        db.session.commit()
+        flash("✅ Availability updated successfully!", "success")
+        return redirect(url_for('doctor.doctor_self_availability'))
+
+    return render_template(
+        'pages/doctors/self_availability.html',
+        doctor=doctor
+    )

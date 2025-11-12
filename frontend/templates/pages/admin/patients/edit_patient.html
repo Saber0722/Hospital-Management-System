@@ -66,6 +66,12 @@
         <label for="appointments">Appointments:</label>
         <input type="text" id="appointments" name="appointments" value="{{ patient.appointments }}" required>
 
+        <label for="doctor_id">Assigned Doctor ID:</label>
+        <input type="text" id="doctor_id" name="doctor_id" value="{{ patient.doctor_id }}" required>
+
+        <label for="medical_history">Medical History:</label>
+        <textarea id="medical_history" name="medical_history" rows="4" required>{{ patient.medical_history }}</textarea>
+
         <label for="is_blacklisted">Is Blacklisted:</label>
         <input type="text" id="is_blacklisted" name="is_blacklisted" value="{{ patient.is_blacklisted }}" required>
 

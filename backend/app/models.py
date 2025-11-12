@@ -46,6 +46,8 @@ class Patient(UserMixin, db.Model):
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
     is_blacklisted = db.Column(db.Boolean, default=False)
     role = db.Column(db.String(50), nullable=False, default='patient')
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id', name="fk_doctor_id"), nullable=True)
+    medical_history = db.Column(db.Text, default="No prior medical history.")
     def get_id(self):
         return f"patient-{self.id}"
 

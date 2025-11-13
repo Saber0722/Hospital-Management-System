@@ -116,3 +116,66 @@ def doctor_self_availability():
         'pages/doctors/self_availability.html',
         doctor=doctor
     )
+
+@doctor_bp.route('/appointment/<int:appointment_id>/add_treatment', methods=['GET'])
+@login_required
+def doctor_add_treatment(appointment_id):
+    if current_user.role != 'doctor':
+        return "Access Denied", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    # Only the doctor assigned can edit
+    if appointment.doctor_id != current_user.id:
+        return "Unauthorized", 403
+
+    # If a treatment already exists, load it
+    treatment = Treatment.query.filter_by(appointment_id=appointment_id).first()
+
+    return render_template(
+        'pages/doctors/add_treatment.html',
+        appointment=appointment,
+        treatment=treatment
+    )
+
+@doctor_bp.route('/appointment/<int:appointment_id>/save_treatment', methods=['POST'])
+@login_required
+def doctor_save_treatment(appointment_id):
+    if current_user.role != 'doctor':
+        return "Access Denied", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    if appointment.doctor_id != current_user.id:
+        return "Unauthorized", 403
+
+    diagnosis = request.form.get('diagnosis')
+    prescription = request.form.get('prescription')
+    treatment_text = request.form.get('treatment')
+    notes = request.form.get('notes')
+
+    treatment = Treatment.query.filter_by(appointment_id=appointment_id).first()
+
+    if not treatment:
+        treatment = Treatment(
+            appointment_id=appointment_id,
+            diagnosis=diagnosis,
+            prescription=prescription,
+            treatment=treatment_text,
+            notes=notes
+        )
+        db.session.add(treatment)
+    else:
+        treatment.diagnosis = diagnosis
+        treatment.prescription = prescription
+        treatment.treatment = treatment_text
+        treatment.notes = notes
+
+    # Mark appointment as completed when treatment is added
+    appointment.status = "Completed"
+
+    db.session.commit()
+    flash("Treatment / Diagnosis saved successfully!", "success")
+    return redirect(url_for('doctor.doctor_view_appointments'))
+
+

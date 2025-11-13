@@ -27,7 +27,13 @@
    
     <nav>
         <ul>
-            <li><a href="{{ url_for('patient.patient_view_appointments') }}">View Appointments</a></li>
+            <li><a href="{{ url_for('patient.view_appointments') }}">View Appointments</a></li>
+            <li><a href="{{ url_for('patient.profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('patient.view_doctors') }}">View Doctors</a></li>
+            <li><a href="{{ url_for('patient.upcoming_appointments') }}">Upcoming Appointments</a></li>
+            <li><a href="{{ url_for('patient.past_appointments') }}">Past Appointments</a></li>
+
+
 
             <!-- logout -->
         </ul>

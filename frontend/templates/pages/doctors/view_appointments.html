@@ -93,6 +93,19 @@
     .status-cancelled {
       background-color: #dc3545;
     }
+    .btn-treatment {
+    background-color: #6f42c1; /* nice purple */
+    color: #ffffff !important; /* white text */
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    }
+
+    .btn-treatment:hover {
+        background-color: #59359a; /* darker shade on hover */
+    }
+
   </style>
 </head>
 <body>
@@ -155,6 +168,14 @@
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditForm({{ a.id }})">
           Edit
         </button>
+
+        <!-- Add Treatment / Diagnosis -->
+        <a href="{{ url_for('doctor.doctor_add_treatment', appointment_id=a.id) }}"
+          class="btn-treatment"
+          style="margin-top:5px; display:inline-block;">
+          Add Diagnosis / Treatment
+        </a>
+
 
         <!-- Hidden inline edit form -->
         <form id="edit-form-{{ a.id }}"

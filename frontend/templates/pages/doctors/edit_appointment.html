@@ -1,32 +1,101 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>{% if treatment %}Edit{% else %}Add{% endif %} Treatment</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if treatment %}Edit{% else %}Add{% endif %} Treatment
+    </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: "Poppins", sans-serif;
+        }
+        .treatment-card {
+            max-width: 700px;
+            margin: 50px auto;
+            border-radius: 12px;
+        }
+        textarea {
+            resize: vertical;
+        }
+        .appointment-info {
+            background: #eef2ff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
 </head>
+
 <body>
-  <div class="container mt-5">
-    <h3>{% if treatment %}Edit{% else %}Add{% endif %} Treatment for Appointment #{{ appointment.id }}</h3>
-    <form method="POST">
-      <div class="mb-3">
-        <label class="form-label">Diagnosis</label>
-        <textarea name="diagnosis" class="form-control">{{ treatment.diagnosis if treatment else '' }}</textarea>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Prescription</label>
-        <textarea name="prescription" class="form-control">{{ treatment.prescription if treatment else '' }}</textarea>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Treatment</label>
-        <textarea name="treatment" class="form-control">{{ treatment.treatment if treatment else '' }}</textarea>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Notes</label>
-        <textarea name="notes" class="form-control">{{ treatment.notes if treatment else '' }}</textarea>
-      </div>
-      <button type="submit" class="btn btn-success">Save</button>
-      <a href="{{ url_for('doctor_bp.view_appointments') }}" class="btn btn-secondary">Cancel</a>
-    </form>
-  </div>
+
+{% include 'headers/doctor_header.html' %}
+
+<div class="container">
+
+    <h2 class="text-center mt-4 mb-4 fw-bold">
+        {% if treatment %}Edit{% else %}Add{% endif %} Treatment
+    </h2>
+
+    <div class="card shadow p-4 treatment-card">
+
+        <!-- Appointment Summary -->
+        <div class="appointment-info">
+            <h5 class="mb-1"><strong>Appointment #{{ appointment.id }}</strong></h5>
+            <p class="mb-1">
+                <strong>Patient:</strong> {{ appointment.patient.name }}
+            </p>
+            <p class="mb-1">
+                <strong>Date:</strong> {{ appointment.date }}
+                &nbsp; | &nbsp;
+                <strong>Time:</strong> {{ appointment.time.strftime('%H:%M') }}
+            </p>
+        </div>
+
+        <!-- Treatment Form -->
+        <form method="POST">
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Diagnosis</label>
+                <textarea name="diagnosis" class="form-control" rows="3">{{ treatment.diagnosis if treatment else '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Prescription</label>
+                <textarea name="prescription" class="form-control" rows="3">{{ treatment.prescription if treatment else '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Treatment Provided</label>
+                <textarea name="treatment" class="form-control" rows="3">{{ treatment.treatment if treatment else '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Doctor Notes</label>
+                <textarea name="notes" class="form-control" rows="3">{{ treatment.notes if treatment else '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Save Treatment
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('doctor.doctor_view_appointments') }}" class="btn btn-secondary w-100 mt-3">
+            ← Back to Appointments
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

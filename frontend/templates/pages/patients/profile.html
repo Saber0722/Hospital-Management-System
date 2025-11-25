@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Profile</title>
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
@@ -15,116 +16,110 @@
             background: #f8f9fa;
             font-family: 'Poppins', sans-serif;
         }
-        .card {
+
+        .profile-card {
             border-radius: 15px;
         }
-        .card-header {
+
+        .profile-header {
             border-top-left-radius: 15px;
             border-top-right-radius: 15px;
         }
+
         textarea {
             resize: none;
         }
     </style>
 </head>
+
 <body>
-    <div class="container mt-5 mb-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
 
-                <div class="card shadow border-0">
-                    <div class="card-header bg-primary text-white text-center py-3">
-                        <h3 class="mb-0"><i class="bi bi-person-circle me-2"></i>My Profile</h3>
-                    </div>
+    <!-- Patient Navbar -->
+    {% include 'headers/patient_header.html' %}
 
-                    <div class="card-body p-4">
-                        <!-- Flash Messages -->
-                        {% with messages = get_flashed_messages(with_categories=true) %}
-                            {% if messages %}
-                                {% for category, message in messages %}
-                                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                        {{ message }}
-                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    </div>
-                                {% endfor %}
-                            {% endif %}
-                        {% endwith %}
+<div class="container mt-5 mb-5" style="max-width: 800px;">
 
-                        <!-- Profile Form -->
-                        <form method="POST" action="{{ url_for('patient.profile') }}">
-                            <!-- Name -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Full Name</label>
-                                <input 
-                                    type="text" 
-                                    name="name" 
-                                    class="form-control" 
-                                    value="{{ patient.name }}" 
-                                    placeholder="Enter your full name" 
-                                    required>
-                            </div>
+    <div class="card profile-card shadow">
 
-                            <!-- Email -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Email Address</label>
-                                <input 
-                                    type="email" 
-                                    name="email" 
-                                    class="form-control" 
-                                    value="{{ patient.email }}" 
-                                    placeholder="Enter your email" 
-                                    required>
-                            </div>
+        <!-- Header -->
+        <div class="profile-header bg-primary text-white text-center py-3">
+            <h3 class="mb-0">
+                <i class="bi bi-person-circle me-2"></i>My Profile
+            </h3>
+        </div>
 
-                            <!-- Phone -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Phone Number</label>
-                                <input 
-                                    type="text" 
-                                    name="phone" 
-                                    class="form-control" 
-                                    value="{{ patient.phone or '' }}" 
-                                    placeholder="Enter your phone number">
-                            </div>
+        <div class="card-body p-4">
 
-                            <!-- Medical History -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Medical History</label>
-                                <textarea 
-                                    name="medical_history" 
-                                    class="form-control" 
-                                    rows="4" 
-                                    placeholder="Enter details about your medical history">{{ patient.medical_history }}</textarea>
-                            </div>
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
-                            <!-- Password -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">New Password (optional)</label>
-                                <input 
-                                    type="password" 
-                                    name="password" 
-                                    class="form-control" 
-                                    placeholder="Enter a new password if you want to change it">
-                            </div>
+            <!-- Profile Form -->
+            <form method="POST" action="{{ url_for('patient.profile') }}">
 
-                            <!-- Buttons -->
-                            <div class="d-flex justify-content-between align-items-center mt-4">
-                                <a href="{{ url_for('patient.patient_dashboard') }}" class="btn btn-secondary">
-                                    <i class="bi bi-arrow-left"></i> Back to Dashboard
-                                </a>
-                                <button type="submit" class="btn btn-primary px-4">
-                                    <i class="bi bi-save"></i> Update Profile
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                <!-- Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Full Name</label>
+                    <input type="text" name="name" class="form-control"
+                           value="{{ patient.name }}" required>
                 </div>
 
-            </div>
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control"
+                           value="{{ patient.email }}" required>
+                </div>
+
+                <!-- Phone -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Phone Number</label>
+                    <input type="text" name="phone" class="form-control"
+                           value="{{ patient.phone or '' }}">
+                </div>
+
+                <!-- Medical History -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Medical History</label>
+                    <textarea name="medical_history" class="form-control"
+                              rows="4">{{ patient.medical_history }}</textarea>
+                </div>
+
+                <!-- Password Change -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">New Password (optional)</label>
+                    <input type="password" name="password" class="form-control"
+                           placeholder="Enter new password if you want to update it">
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('patient.view_appointments') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save"></i> Update Profile
+                    </button>
+                </div>
+
+            </form>
+
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

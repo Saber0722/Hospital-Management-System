@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Appointments</title>
 
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
         body {
             background: #f8f9fa;
-            font-family: Arial, sans-serif;
+            font-family: 'Poppins', sans-serif;
         }
         .appointment-card {
             border-radius: 12px;
@@ -18,37 +19,60 @@
         }
         .appointment-card:hover {
             transform: scale(1.02);
-            box-shadow: 0px 3px 15px rgba(0,0,0,0.15);
+            box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
+        }
+        .badge-status {
+            padding: 6px 10px;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 
 <body>
 
+    <!-- Patient Header -->
+    {% include 'headers/patient_header.html' %}
+
 <div class="container mt-5 mb-5">
 
-    <h2 class="text-center mb-4">My Appointments</h2>
+    <h2 class="text-center mb-4 fw-bold">My Appointments</h2>
 
-    <!-- When no appointments -->
     {% if appointments|length == 0 %}
-        <p class="text-center mt-3 text-muted">You have no appointments booked.</p>
+        <p class="text-center text-muted">You have no appointments booked.</p>
     {% endif %}
 
-    <div class="row">
+    <div class="row justify-content-center">
         {% for appt in appointments %}
             <div class="col-md-4 mb-4">
                 <div class="card appointment-card p-3 shadow-sm">
 
-                    <h5 class="text-primary fw-bold">
+                    <!-- Doctor Name -->
+                    <h5 class="fw-bold text-primary">
                         {{ appt.doctor.name }}
                     </h5>
 
+                    <!-- Date & Time -->
                     <p class="mb-1"><strong>Date:</strong> {{ appt.date.strftime("%Y-%m-%d") }}</p>
                     <p class="mb-1"><strong>Time:</strong> {{ appt.time.strftime("%H:%M") }}</p>
-                    <p class="mb-2"><strong>Status:</strong> {{ appt.status }}</p>
 
+                    <!-- Status Badge -->
+                    <p class="mb-2">
+                        <strong>Status:</strong>
+                        {% if appt.status == 'Booked' %}
+                            <span class="badge bg-success badge-status">Booked</span>
+                        {% elif appt.status == 'Cancelled' %}
+                            <span class="badge bg-danger badge-status">Cancelled</span>
+                        {% elif appt.status == 'Completed' %}
+                            <span class="badge bg-primary badge-status">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary badge-status">{{ appt.status }}</span>
+                        {% endif %}
+                    </p>
+
+                    <!-- Actions -->
                     <div class="d-grid gap-2">
 
+                        {% if appt.status == 'Booked' %}
                         <!-- Reschedule -->
                         <a href="{{ url_for('patient.reschedule_appointment', appointment_id=appt.id) }}"
                            class="btn btn-warning btn-sm">
@@ -62,6 +86,11 @@
                                 Cancel
                             </button>
                         </form>
+                        {% endif %}
+
+                        {% if appt.status != 'Booked' %}
+                        <button class="btn btn-secondary btn-sm" disabled>No Actions Available</button>
+                        {% endif %}
 
                     </div>
 

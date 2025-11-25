@@ -4,84 +4,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ patient.name }} - Medical History</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background-color: #f5f7fa;
-            margin: 0;
-            padding: 0;
+            background: #f8f9fa;
+            font-family: "Poppins", sans-serif;
         }
-
-        header {
-            background-color: #1976d2;
-            color: white;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .container {
+        .history-card {
             max-width: 800px;
-            background-color: white;
             margin: 40px auto;
-            padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
         }
-
-        h2 {
-            color: #333;
-            margin-top: 0;
-        }
-
-        .details {
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-
-        .details strong {
-            color: #1976d2;
-        }
-
         .history-box {
-            background-color: #f1f1f1;
-            border-left: 5px solid #1976d2;
+            background: #eef2ff;
+            border-left: 5px solid #4f46e5;
             padding: 15px;
-            border-radius: 5px;
+            border-radius: 8px;
             white-space: pre-wrap;
         }
-
-        a.back-link {
-            display: inline-block;
+        .back-btn {
             margin-top: 20px;
-            text-decoration: none;
-            color: white;
-            background-color: #1976d2;
-            padding: 8px 14px;
-            border-radius: 6px;
         }
-
-        a.back-link:hover {
-            background-color: #125ea7;
+        header {
+            background: #4f46e5;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 12px 12px;
         }
     </style>
 </head>
+
 <body>
-    <header>
-        <h1>{{ patient.name }}'s Medical History</h1>
-    </header>
 
-    <div class="container">
-        <div class="details">
-            <p><strong>Email:</strong> {{ patient.email }}</p>
-            <p><strong>Phone:</strong> {{ patient.phone or 'N/A' }}</p>
-        </div>
+{% include 'headers/doctor_header.html' %}
 
-        <h2>Medical History</h2>
+<header>
+    <h2 class="fw-bold">{{ patient.name }}'s Medical History</h2>
+</header>
+
+<div class="container">
+
+    <div class="card shadow p-4 history-card">
+
+        <!-- Patient Basic Details -->
+        <h4 class="fw-bold">Patient Details</h4>
+        <hr>
+
+        <p class="mb-1"><strong>Email:</strong> {{ patient.email }}</p>
+        <p class="mb-3"><strong>Phone:</strong> {{ patient.phone or 'N/A' }}</p>
+
+        <!-- Medical History -->
+        <h4 class="fw-bold mt-4">Medical History</h4>
+
         <div class="history-box">
             {{ patient.medical_history or "No prior medical history." }}
         </div>
 
-        <a href="{{ url_for('doctor.doctor_view_patients') }}" class="back-link">← Back to Patients</a>
+        <!-- Back -->
+        <a href="{{ url_for('doctor.doctor_view_patients') }}" 
+           class="btn btn-primary w-100 back-btn">
+            ← Back to Patients
+        </a>
+
     </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

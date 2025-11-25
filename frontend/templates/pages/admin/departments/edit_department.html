@@ -4,84 +4,89 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Department</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
+            background: #f8f9fa;
+            font-family: "Poppins", sans-serif;
         }
-
-        h1 { color: #333; }
-
-        form {
-            width: 400px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .form-card {
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 12px;
         }
-
-        label { font-weight: bold; }
-
-        input[type="text"], textarea {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            width: 100%;
+        h2 {
+            font-weight: 600;
         }
-
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover { background-color: #45a049; }
-
-        .back { margin-top: 20px; }
-
-        a {
-            color: #007BFF;
-            text-decoration: none;
-        }
-
-        a:hover { text-decoration: underline; }
     </style>
 </head>
+
 <body>
 
-    <h1>Edit Department</h1>
+{% include 'headers/admin_header.html' %}
 
-    <form method="POST" onsubmit="confirmEdit(event)">
-        <label for="name">Department Name:</label>
-        <input type="text" id="name" name="name" value="{{ department.name }}" required>
+<div class="container">
 
-        <label for="description">Description:</label>
-        <textarea id="description" name="description" rows="4" required>{{ department.description }}</textarea>
+    <div class="card shadow p-4 form-card">
 
-        <button type="submit">Update Department</button>
-    </form>
+        <h2 class="text-center mb-4">Edit Department</h2>
 
-    <div class="back">
-        <a href="{{ url_for('admin.admin_manage_departments') }}">← Back to Departments</a>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Form -->
+        <form method="POST" onsubmit="return confirm('Are you sure you want to update this department?');">
+
+            <!-- Name -->
+            <div class="mb-3">
+                <label for="name" class="form-label"><strong>Department Name</strong></label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="form-control" 
+                    value="{{ department.name }}" 
+                    required
+                >
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <label for="description" class="form-label"><strong>Description</strong></label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-control" 
+                    rows="4" 
+                    required>{{ department.description }}</textarea>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success w-50">Update</button>
+                <a href="{{ url_for('admin.admin_manage_departments') }}" class="btn btn-secondary w-50">Cancel</a>
+            </div>
+
+        </form>
+
     </div>
 
-<script>
-    function confirmEdit(event) {
-        event.preventDefault();
-        if (confirm("Are you sure you want to modify details?")) {
-            event.target.submit();
-        }
-    }
+</div>
 
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get('status');
-    if (status === "success") {
-        alert("Department updated successfully!");
-    } else if (status === "error") {
-        alert("Error updating department. Please try again.");
-    }
-</script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

@@ -10,7 +10,8 @@ from flask_migrate import Migrate
 def create_app():
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     templates_dir = os.path.join(project_root, 'frontend', 'templates')
-    app = Flask(__name__, template_folder=templates_dir)
+    static_dir = os.path.join(project_root, 'frontend', 'static')
+    app = Flask(__name__, template_folder=templates_dir, static_folder=static_dir)
     # Loading config
     from config import Config
     app.config.from_object(Config)
@@ -41,13 +42,13 @@ def create_app():
 
 
     with app.app_context():
-        db.create_all() 
+        # db.create_all() # Uncomment if you want to create tables without migrations i.e. for the first time
         # Defining Admin Credentials
-        if not Admin.query.filter_by(username='admin_hp').first():
-            admin_user = Admin(username='admin_hp', password=generate_password_hash('admin123'), role='admin')
-            db.session.add(admin_user)
-            db.session.commit()
-
+        if hasattr(Admin, "email"):
+            if not Admin.query.filter_by(email='admin_hp@email.com').first():
+                admin_user = Admin(email='admin_hp@email.com', password=generate_password_hash('admin123'), role='admin')
+                db.session.add(admin_user)
+                db.session.commit()
 
     from .routes import admin_routes, home_routes, login_route, doctor_routes, patient_routes
     app.register_blueprint(admin_routes.admin_bp)

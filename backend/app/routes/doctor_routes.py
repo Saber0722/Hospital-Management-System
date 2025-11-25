@@ -3,6 +3,7 @@ from flask_login import login_required, current_user
 from ..extensions import db
 from ..models import Doctor, Patient, Appointment, Treatment
 from datetime import datetime, timedelta
+import json
 doctor_bp = Blueprint('doctor', __name__, url_prefix='/doctor')
 
 @doctor_bp.route('/dashboard')
@@ -96,26 +97,42 @@ def view_patient_history(patient_id):
 def doctor_self_availability():
     if current_user.role != 'doctor':
         flash("Access Denied", "danger")
-        return redirect(url_for('main.index'))
+        return redirect(url_for('home.home'))
 
     doctor = Doctor.query.get(current_user.id)
 
     if request.method == 'POST':
-        new_availability = request.form.get('availability', '').strip()
+        mode = request.form.get("mode", "simple")
 
-        if not new_availability:
-            flash("Availability cannot be empty.", "warning")
-            return redirect(url_for('doctor.doctor_self_availability'))
+        if mode == "simple":
+            doctor.availability = request.form.get("availability_simple", "")
+        else:
+            # Custom: build schedule JSON
+            days = request.form.getlist("day[]")
+            start_times = request.form.getlist("start_time[]")
+            end_times = request.form.getlist("end_time[]")
 
-        doctor.availability = new_availability
+            schedule = []
+            for d, s, e in zip(days, start_times, end_times):
+                if d and s and e:
+                    schedule.append({
+                        "day": d,
+                        "start": s,
+                        "end": e
+                    })
+
+            doctor.availability = json.dumps(schedule)
+
         db.session.commit()
-        flash("✅ Availability updated successfully!", "success")
+        flash("Availability updated!", "success")
         return redirect(url_for('doctor.doctor_self_availability'))
 
     return render_template(
         'pages/doctors/self_availability.html',
         doctor=doctor
     )
+
+
 
 @doctor_bp.route('/appointment/<int:appointment_id>/add_treatment', methods=['GET'])
 @login_required

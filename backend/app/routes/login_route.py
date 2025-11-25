@@ -9,43 +9,42 @@ login_bp = Blueprint('login', __name__)
 def login():
     if request.method == 'POST':
         role = request.form.get('role')
-        username = request.form.get('username')
+        email = request.form.get('email')
         password = request.form.get('password')
 
         user = None
-        # Match the correct field per role
+
+        # Lookup user by email for each role
         if role == 'admin':
-            user = Admin.query.filter_by(username=username).first()
+            user = Admin.query.filter_by(email=email).first()  # Admin uses username field
         elif role == 'doctor':
-            user = Doctor.query.filter_by(name=username).first()
+            user = Doctor.query.filter_by(email=email).first()
         elif role == 'patient':
-            user = Patient.query.filter_by(name=username).first()
+            user = Patient.query.filter_by(email=email).first()
         else:
             flash("Invalid role selected.", "danger")
             return redirect(url_for('login.login'))
 
+        # Validate credentials
         if user and check_password_hash(user.password, password):
-            print(f"✅ Login successful for: {user.role}, ID={user.id}")
             login_user(user)
-            print(f"🔐 Flask-Login current_user after login: {user.role}-{user.id}")
             flash(f"{role.capitalize()} login successful!", "success")
-
 
             # Redirect based on role
             if role == 'admin':
                 return redirect(url_for('admin.admin_dashboard'))
             elif role == 'doctor':
-                return redirect(url_for('doctor.doctor_dashboard'))
+                return redirect(url_for('doctor.doctor_view_appointments'))
             else:
-                return redirect(url_for('patient.patient_dashboard'))
+                return redirect(url_for('patient.view_appointments'))
         else:
-            flash("Invalid credentials.", "danger")
+            flash("Invalid email or password.", "danger")
 
     return render_template('login.html')
-
+    
 
 @login_bp.route('/logout')
 def logout():
     logout_user()
-    flash('You have been logged out.', 'info')
+    flash("You have been logged out.", "info")
     return redirect(url_for('login.login'))

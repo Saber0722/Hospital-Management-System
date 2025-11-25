@@ -19,11 +19,16 @@ def admin_dashboard():
 def admin_manage_doctors():
     return render_template('pages/admin/doctors/manage_doctors.html')
 
+
+# Add Doctor
 @admin_bp.route('/admin/manage_doctors/add_doctor', methods = ['GET', 'POST'])
 @login_required
 def admin_add_doctor():
     if not current_user.role == 'admin':
         return "Access Denied", 403
+    if request.method == 'GET':
+        departments = Department.query.all()
+        return render_template('pages/admin/doctors/add_doctor.html', departments=departments)
     if request.method == 'POST':
         name = request.form['name']
         email = request.form['email']
@@ -45,7 +50,6 @@ def admin_add_doctor():
             db.session.rollback()
             flash(f'Error adding doctor: {str(e)}', 'danger')
             return redirect(url_for('admin.admin_add_doctor'))
-    return render_template('pages/admin/doctors/add_doctor.html')
 
 # View Doctors
 @admin_bp.route('/admin/manage_doctors/view_doctors', methods=['GET'])
@@ -87,10 +91,7 @@ def admin_edit_doctor(doctor_id):
         doctor.name = request.form['name']
         doctor.email = request.form['email']
         doctor.department_id = request.form['department_id']
-        doctor.is_blacklisted = request.form['is_blacklisted']
-
-        is_blacklisted_str = request.form.get('is_blacklisted', 'False')
-        doctor.is_blacklisted = True if is_blacklisted_str.lower() == 'true' else False
+        doctor.is_blacklisted = 'is_blacklisted' in request.form
         try:
             db.session.commit()
             flash('Doctor updated successfully!', 'success')
@@ -99,7 +100,7 @@ def admin_edit_doctor(doctor_id):
             db.session.rollback()
             flash(f'Error updating doctor: {str(e)}', 'failed')
             return redirect(url_for('admin.admin_edit_doctor', doctor_id=doctor_id))
-    return render_template('pages/admin/doctors/edit_doctor.html', doctor=doctor)
+    return render_template('pages/admin/doctors/edit_doctor.html', doctor=doctor, departments=Department.query.all())
 
 # Delete Doctor
 @admin_bp.route('/admin/manage_doctors/delete_doctor/<int:doctor_id>', methods=['POST','DELETE'])
@@ -303,14 +304,20 @@ def admin_manage_appointments():
 def admin_view_appointments():
     if not current_user.role == 'admin':
         return "Access Denied", 403
-    appointments = Appointment.query.join(Patient).join(Doctor).add_columns(
+    appointments = (
+    db.session.query(
         Appointment.id,
         Patient.name.label('patient_name'),
         Doctor.name.label('doctor_name'),
         Appointment.date,
         Appointment.time,
         Appointment.status
-    ).all()
+    )
+    .select_from(Appointment)
+    .join(Patient, Patient.id == Appointment.patient_id)
+    .join(Doctor, Doctor.id == Appointment.doctor_id)
+    .all()
+    )
     return render_template('pages/admin/appointments/view_appointments.html', appointments=appointments)
 
 # Add Appointments

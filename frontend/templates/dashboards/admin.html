@@ -4,43 +4,153 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-image: url('{{ url_for('static', filename='assets/hms_bg.jpg') }}');
+            background-size: cover;           /* Scale to fill the screen */
+            background-repeat: no-repeat;     /* Prevent repetition */
+            background-position: center;      /* Center the image */
+            background-attachment: fixed;
+            position: relative;
+            font-family: "Poppins", sans-serif;
+        }
+        /* Overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1); /* Adjust opacity here */
+            backdrop-filter: blur(2px);           
+            z-index: -1;
+        }
+        .hero-box {
+            margin-top: 40px;
+            background: #2A3D39;
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .hero-title {
+            font-weight: 700;
+        }
+        .hero-subtitle {
+            color: white;
+            font-size: 18px;
+        }
+        .card-option {
+            background: #21827D !important;
+            border-radius: 12px;
+            transition: 0.2s ease;
+            color: white !important;
+        }
+        .card-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        }
+    </style>
 </head>
 <body>
+
     <!-- Header -->
     {% include 'headers/admin_header.html' %}
-    <h1>Admin Dashboard</h1>
-    <h2>Manage Users</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- User rows will be populated here -->
-        </tbody>
-    </table>
 
-    <h2>Manage Appointments</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Appointment rows will be populated here -->
-        </tbody>
-    </table>
+    <div class="container mt-4">
+
+        <!-- Welcome Box -->
+        <div class="hero-box">
+            <h1 class="hero-title">Welcome, Admin</h1>
+            <p class="hero-subtitle">Use the navigation bar or quick actions below to manage the hospital management system.</p>
+        </div>
+
+        <!-- Quick Links -->
+        <h3 class="mt-5 mb-3 font-weight-bold">Quick Actions</h3>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <a href="{{ url_for('admin.admin_manage_doctors') }}" class="text-decoration-none text-dark">
+                    <div class="card card-option shadow-sm">
+                        
+                        <img src="{{ url_for('static', filename='assets/doctors.jpg') }}" 
+                            class="card-img-top p-3"
+                            style="max-height: 140px; object-fit: contain;" 
+                            alt="Manage Doctors">
+
+                        <div class="card-body text-center">
+                            <h5 class="fw-bold">Manage Doctors</h5>
+                            <p class="text-muted mb-0">Add, edit, or delete doctors</p>
+                        </div>
+
+                    </div>
+                </a>
+            </div>
+
+
+            <div class="col-md-4">
+                <a href="{{ url_for('admin.admin_manage_patients') }}" class="text-decoration-none text-dark">
+                    <div class="card card-option shadow-sm p-3">
+
+                        <img src="{{ url_for('static', filename='assets/patients.jpg') }}" 
+                            class="card-img-top p-3"
+                            style="max-height: 140px; object-fit: contain;" 
+                            alt="Manage Patients">
+
+                        <div>
+                            <h5 class="fw-bold">Manage Patients</h5>
+                            <p class="mb-0 text-muted">View and update patient records</p>
+                        </div>
+
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('admin.admin_view_appointments') }}" class="text-decoration-none text-dark">
+                    <div class="card card-option shadow-sm p-3">
+                        <img src="{{ url_for('static', filename='assets/appointments.jpg') }}" 
+                            class="card-img-top p-3"
+                            style="max-height: 140px; object-fit: contain;" 
+                            alt="Manage Appointments">
+
+                        <div>
+                            <h5 class="fw-bold">Manage Appointments</h5>
+                            <p class="mb-0 text-muted">View and modify all appointments</p>
+                        </div>    
+                        
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('admin.admin_manage_departments') }}" class="text-decoration-none text-dark">
+                    <div class="card card-option shadow-sm p-3">
+                        <img src="{{ url_for('static', filename='assets/departments.jpg') }}" 
+                            class="card-img-top p-3"
+                            style="max-height: 140px; object-fit: contain;" 
+                            alt="Manage Departments">
+
+                        <div>
+                            <h5 class="fw-bold">Manage Departments</h5>
+                            <p class="mb-0 text-muted">Add or update medical departments</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

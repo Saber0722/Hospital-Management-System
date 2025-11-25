@@ -3,123 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Patients</title>
+    <title>Assigned Patients</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f7f9fb;
-            margin: 0;
-            padding: 0;
+            background: #f8f9fa;
         }
 
-        header {
-            background-color: #1976d2;
-            color: white;
-            padding: 15px 20px;
-            text-align: center;
+        .badge-yes {
+            background-color: #dc3545;
         }
-
-        table {
-            width: 90%;
-            margin: 30px auto;
-            border-collapse: collapse;
-            background-color: #ffffff;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        th, td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background-color: #2196f3;
-            color: white;
-            text-transform: uppercase;
-        }
-
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        .btn {
-            background-color: #1976d2;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 5px;
-            text-decoration: none;
-            transition: 0.2s ease;
-        }
-
-        .btn:hover {
-            background-color: #125ea7;
-        }
-
-        .no-data {
-            text-align: center;
-            margin: 50px;
-            font-size: 18px;
-            color: #555;
-        }
-
-        .back-link {
-            display: block;
-            width: fit-content;
-            margin: 20px auto;
-            padding: 10px 16px;
-            background-color: #2196f3;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            transition: background 0.3s;
-        }
-
-        .back-link:hover {
-            background-color: #1769aa;
+        .badge-no {
+            background-color: #198754;
         }
     </style>
 </head>
+
 <body>
-    <header>
-        <h1>Patients Assigned to You</h1>
-    </header>
+
+{% include 'headers/doctor_header.html' %}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">Patients Assigned to You</h2>
 
     {% if patients %}
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Blacklisted</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for patient in patients %}
-            <tr>
-                <td>{{ patient.id }}</td>
-                <td>{{ patient.name }}</td>
-                <td>{{ patient.email }}</td>
-                <td>{{ patient.phone or 'N/A' }}</td>
-                <td>{{ 'Yes' if patient.is_blacklisted else 'No' }}</td>
-                <td>
-                    <a href="{{ url_for('doctor.view_patient_history', patient_id=patient.id) }}" class="btn">View History</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Blacklisted</th>
+                        <th style="width:140px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ patient.id }}</td>
+                        <td>{{ patient.name }}</td>
+                        <td>{{ patient.email }}</td>
+                        <td>{{ patient.phone or 'N/A' }}</td>
+                        <td>
+                            {% if patient.is_blacklisted %}
+                                <span class="badge badge-yes">Yes</span>
+                            {% else %}
+                                <span class="badge badge-no">No</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('doctor.view_patient_history', patient_id=patient.id) }}"
+                               class="btn btn-sm btn-primary">
+                                View History
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
     {% else %}
-    <div class="no-data">
-        <p>No patients assigned to you yet.</p>
+    <div class="alert alert-info text-center mt-4">
+        No patients assigned to you yet.
     </div>
     {% endif %}
 
-    <a href="{{ url_for('doctor.doctor_dashboard') }}" class="back-link">← Back to Dashboard</a>
+    <a href="{{ url_for('doctor.doctor_view_appointments') }}" class="btn btn-secondary mt-4">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

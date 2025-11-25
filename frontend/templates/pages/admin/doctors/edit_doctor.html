@@ -4,90 +4,124 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Doctor</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
+            background: #f8f9fa;
+            font-family: "Poppins", sans-serif;
         }
-
-        h1 { color: #333; }
-
-        form {
-            width: 400px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .form-card {
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 12px;
         }
-
-        label { font-weight: bold; }
-
-        input[type="text"], textarea {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            width: 100%;
+        h2 {
+            font-weight: 600;
         }
-
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover { background-color: #45a049; }
-
-        .back { margin-top: 20px; }
-
-        a {
-            color: #007BFF;
-            text-decoration: none;
-        }
-
-        a:hover { text-decoration: underline; }
     </style>
 </head>
+
 <body>
 
-    <h1>Edit Doctor</h1>
+{% include 'headers/admin_header.html' %}
 
-    <form method="POST" onsubmit="confirmEdit(event)">
-        <label for="name">Doctor Name:</label>
-        <input type="text" id="name" name="name" value="{{ doctor.name }}" required>
+<div class="container">
 
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" value="{{ doctor.email }}" required>
+    <div class="card shadow p-4 form-card">
 
-        <label for="Department ID">Department ID:</label>
-        <input type="text" id="department_id" name="department_id" value="{{ doctor.department_id }}" required>
+        <h2 class="text-center mb-4">Edit Doctor</h2>
 
-        <label for="is_blacklisted">Is Blacklisted:</label>
-        <input type="text" id="is_blacklisted" name="is_blacklisted" value="{{ doctor.is_blacklisted }}" required>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-        <button type="submit">Update Doctor</button>
-    </form>
+        <!-- Edit Doctor Form -->
+        <form method="POST" onsubmit="return confirm('Are you sure you want to update this doctor?');">
 
-    <div class="back">
-        <a href="{{ url_for('admin.admin_manage_doctors') }}">← Back to Doctors</a>
+            <!-- Name -->
+            <div class="mb-3">
+                <label for="name" class="form-label"><strong>Name</strong></label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="form-control" 
+                    value="{{ doctor.name }}" 
+                    required
+                >
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label"><strong>Email</strong></label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-control" 
+                    value="{{ doctor.email }}" 
+                    required
+                >
+            </div>
+
+            <!-- Department -->
+            <div class="mb-3">
+                <label for="department_id" class="form-label"><strong>Department</strong></label>
+                <select id="department_id" name="department_id" class="form-select" required>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}" {% if d.id == doctor.department_id %}selected{% endif %}>
+                            {{ d.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Is Blacklisted -->
+            <div class="mb-3">
+                <label class="form-label d-block"><strong>Is Blacklisted</strong></label>
+                <div class="form-check form-switch">
+                    <input 
+                        class="form-check-input" 
+                        type="checkbox" 
+                        id="is_blacklisted" 
+                        name="is_blacklisted"
+                        {% if doctor.is_blacklisted %} checked {% endif %}
+                    >
+                    <label class="form-check-label" for="is_blacklisted">
+                        {{ 'Blacklisted' if doctor.is_blacklisted else 'Active' }}
+                    </label>
+                </div>
+            </div>
+
+            <!-- Update Button -->
+            <button type="submit" class="btn btn-success w-100 mt-3">
+                Update Doctor
+            </button>
+
+            <!-- Back Button -->
+            <a href="{{ url_for('admin.admin_manage_doctors') }}" class="btn btn-secondary w-100 mt-2">
+                Back to Doctors
+            </a>
+
+        </form>
+
     </div>
 
-<script>
-    function confirmEdit(event) {
-        event.preventDefault();
-        if (confirm("Are you sure you want to modify details?")) {
-            event.target.submit();
-        }
-    }
+</div>
 
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get('status');
-    if (status === "success") {
-        alert("Doctor updated successfully!");
-    } else if (status === "error") {
-        alert("Error updating doctor. Please try again.");
-    }
-</script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

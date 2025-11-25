@@ -4,32 +4,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Patients</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
-        ul {
-            list-style-type: none;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: #f2f2f2;
-            display: flex; 
-            gap: 10px;
+        body {
+            background: #f8f9fa;
+            font-family: "Poppins", sans-serif;
         }
-        a {
-            text-decoration: none;
-            color: black;
+        .manage-card {
+            max-width: 600px;
+            margin: 60px auto;
+            border-radius: 12px;
         }
-        a:hover {
-            text-decoration: underline;
+        h2 {
+            font-weight: 600;
         }
     </style>
-
 </head>
+
 <body>
-    <nav>
-        <ul>
-            <li><a href="{{ url_for('admin.admin_add_patient') }}">Add Patients</a></li>
-            <li><a href="{{ url_for('admin.admin_view_patients') }}">View Patients</a></li>
-        </ul>
-    </nav>
+
+{% include 'headers/admin_header.html' %}
+
+<div class="container">
+
+    <!-- Manage Patients Card -->
+    <div class="card shadow p-4 manage-card">
+
+        <h2 class="text-center mb-4">Manage Patients</h2>
+
+        <div class="d-grid gap-3">
+
+            <!-- Add Patient -->
+            <a href="{{ url_for('admin.admin_add_patient') }}"
+               class="btn btn-success btn-lg">
+                ➕ Add Patient
+            </a>
+
+            <!-- View Patients -->
+            <a href="{{ url_for('admin.admin_view_patients') }}"
+               class="btn btn-primary btn-lg">
+                📄 View Patients
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

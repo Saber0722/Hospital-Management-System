@@ -9,11 +9,9 @@ app = create_app()
 
 with app.app_context():
 
-    print("\n🌱 Safe database seeding started...\n")
+    print("\n Safe database seeding started...\n")
 
-    # ------------------------------------------------------
     # 1. Departments (Skip if exists)
-    # ------------------------------------------------------
     dept_names = [
         "Cardiology", "Neurology", "Orthopedics", "Pediatrics", "Dermatology",
         "General Medicine", "ENT", "Gastroenterology", "Urology", "Psychiatry"
@@ -31,11 +29,9 @@ with app.app_context():
         departments.append(dept)
 
     db.session.commit()
-    print("✔ Departments ready.")
+    print("Departments ready.")
 
-    # ------------------------------------------------------
     # 2. Doctors (Skip if email exists)
-    # ------------------------------------------------------
     doctor_data = [
         ("Dr. Arjun Mehta", "arjun@hospital.com"),
         ("Dr. Riya Sharma", "riya@hospital.com"),
@@ -64,11 +60,9 @@ with app.app_context():
         doctors.append(doc)
 
     db.session.commit()
-    print("✔ Doctors ready.")
+    print("Doctors ready.")
 
-    # ------------------------------------------------------
     # 3. Patients (Skip if email exists)
-    # ------------------------------------------------------
     patient_data = [
         ("Raj Kumar", "raj@example.com"),
         ("Anita Desai", "anita@example.com"),
@@ -98,11 +92,9 @@ with app.app_context():
         patients.append(pat)
 
     db.session.commit()
-    print("✔ Patients ready.")
+    print("Patients ready.")
 
-    # ------------------------------------------------------
     # 4. Appointments (Skip if already assigned to patient)
-    # ------------------------------------------------------
     appointments = []
     for i, patient in enumerate(patients):
         appt = Appointment.query.filter_by(patient_id=patient.id).first()
@@ -118,11 +110,9 @@ with app.app_context():
         appointments.append(appt)
 
     db.session.commit()
-    print("✔ Appointments ready.")
+    print("Appointments ready.")
 
-    # ------------------------------------------------------
     # 5. Treatments (Always replace existing)
-    # ------------------------------------------------------
     treatment_data = [
         ("Hypertension Stage 1", "Amlodipine 5 mg daily", "BP monitoring + diet changes", "Follow-up in 4 weeks."),
         ("Migraine", "Sumatriptan 50 mg PRN", "Stress + sleep management", "Improvement noted."),
@@ -151,6 +141,6 @@ with app.app_context():
         db.session.add(new)
 
     db.session.commit()
-    print("✔ Treatments updated with realistic notes.")
+    print("Treatments updated with realistic notes.")
 
-    print("\n✅ Safe database seeding completed successfully!\n")
+    print("\n Safe database seeding completed successfully!\n")

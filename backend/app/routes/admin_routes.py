@@ -10,7 +10,6 @@ from datetime import datetime
 admin_bp = Blueprint('admin', __name__)
 
 # Admins
-
 @admin_bp.route('/admin/dashboard')
 def admin_dashboard():
     return render_template('dashboards/admin.html')
@@ -124,6 +123,7 @@ def admin_delete_doctor(doctor_id):
 def admin_manage_patients():
     return render_template('pages/admin/patients/manage_patients.html')
 
+# Add Patients
 @admin_bp.route('/admin/manage_patients/add_patient', methods = ['GET', 'POST'])
 @login_required
 def admin_add_patient():
@@ -175,7 +175,7 @@ def admin_view_patients():
         query=query
     )
 
-# Edit Patient
+# Edit Patients
 @admin_bp.route('/admin/manage_patients/edit_patient/<int:patient_id>', methods = ['GET', 'POST'])
 @login_required
 def admin_edit_patient(patient_id):
@@ -200,7 +200,7 @@ def admin_edit_patient(patient_id):
             return redirect(url_for('admin.admin_edit_patient', patient_id=patient_id))
     return render_template('pages/admin/patients/edit_patient.html', patient=patient)
 
-# Delete Patient
+# Delete Patients
 @admin_bp.route('/admin/manage_patients/delete_patient/<int:patient_id>', methods=['POST','DELETE'])
 @login_required
 def admin_delete_patient(patient_id):
@@ -223,6 +223,7 @@ def admin_delete_patient(patient_id):
 def admin_manage_departments():
     return render_template('pages/admin/departments/manage_departments.html')
 
+# Add Departments
 @admin_bp.route('/admin/manage_departments/add_department', methods = ['GET', 'POST'])
 @login_required
 def admin_add_department():
@@ -253,7 +254,7 @@ def admin_view_departments():
     departments = Department.query.all()
     return render_template('pages/admin/departments/view_departments.html', departments=departments)
 
-# Edit department
+# Edit departments
 @admin_bp.route('/admin/manage_departments/edit_department/<int:department_id>', methods = ['GET', 'POST'])
 @login_required
 def admin_edit_department(department_id):
@@ -273,7 +274,7 @@ def admin_edit_department(department_id):
             return redirect(url_for('admin.admin_edit_department', department_id=department_id))
     return render_template('pages/admin/departments/edit_department.html', department=department)
 
-# Delete department
+# Delete departments
 @admin_bp.route('/admin/manage_departments/delete_department/<int:department_id>', methods=['POST','DELETE'])
 @login_required
 def admin_delete_department(department_id):
@@ -348,7 +349,7 @@ def admin_add_appointment():
     doctors = Doctor.query.all()
     return render_template('pages/admin/appointments/add_appointments.html', patients=patients, doctors=doctors)
 
-# Edit Appointment
+# Edit Appointments
 @admin_bp.route('/admin/manage_appointments/edit_appointment/<int:appointment_id>', methods=['GET', 'POST'])
 @login_required
 def admin_edit_appointment(appointment_id):
@@ -379,7 +380,7 @@ def admin_edit_appointment(appointment_id):
     )
 
 
-# Delete Appointment
+# Delete Appointments
 @admin_bp.route('/admin/manage_appointments/delete_appointment/<int:appointment_id>', methods=['POST'])
 @login_required
 def admin_delete_appointment(appointment_id):

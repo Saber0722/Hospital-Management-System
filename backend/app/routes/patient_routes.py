@@ -7,10 +7,13 @@ from ..extensions import db
 from datetime import date, datetime
 
 patient_bp = Blueprint('patient', __name__, url_prefix='/patient')
+
+# Patient Dashboard
 @patient_bp.route('/dashboard')
 def patient_dashboard():
     return render_template('dashboards/patient.html')
 
+# View Appointments
 @patient_bp.route('/view_appointments')
 @login_required
 def view_appointments():
@@ -23,6 +26,7 @@ def view_appointments():
         appointments=appointments
     )
 
+# Patient Profile 
 @patient_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
@@ -48,13 +52,12 @@ def profile():
 
     return render_template('pages/patients/profile.html', patient=current_user)
 
+# View/Search Doctors
 @patient_bp.route('/view_doctors', methods=['GET'])
 @login_required
 def view_doctors():
     search_name = request.args.get("name", "").strip()
     search_department = request.args.get("department", "").strip()
-
-    # Start query
     doctors_query = Doctor.query.join(Department)
 
     # Filter by doctor name
@@ -76,6 +79,8 @@ def view_doctors():
         departments=Department.query.all()
     )
 
+
+# Book Appointment with Doctor
 @patient_bp.route('/book_appointment/<int:doctor_id>', methods=['GET', 'POST'])
 @login_required
 def book_appointment(doctor_id):
@@ -119,6 +124,7 @@ def book_appointment(doctor_id):
         doctor=doctor
     )
 
+# Reschedule Appointment
 @patient_bp.route('/reschedule_appointment/<int:appointment_id>', methods=['GET', 'POST'])
 @login_required
 def reschedule_appointment(appointment_id):
@@ -162,6 +168,7 @@ def reschedule_appointment(appointment_id):
         doctor=doctor
     )
 
+# Cancel Appointment
 @patient_bp.route('/cancel_appointment/<int:appointment_id>', methods=['POST'])
 @login_required
 def cancel_appointment(appointment_id):
@@ -173,16 +180,14 @@ def cancel_appointment(appointment_id):
 
     appointment.status = "Cancelled"
     db.session.commit()
-
     flash("Appointment cancelled successfully.", "success")
     return redirect(url_for('patient.patient_view_appointments'))
 
+# Upcoming Appointments
 @patient_bp.route('/upcoming_appointments')
 @login_required
 def upcoming_appointments():
     today = date.today()
-
-    # Fetch only future appointments for the logged-in patient
     appointments = Appointment.query.filter(
         Appointment.patient_id == current_user.id,
         Appointment.date >= today
@@ -193,12 +198,11 @@ def upcoming_appointments():
         appointments=appointments
     )
 
+# Past Appointments
 @patient_bp.route('/past_appointments')
 @login_required
 def past_appointments():
     today = date.today()
-
-    # Fetch only past appointments AND only completed ones ideally
     past_appts = Appointment.query.filter(
         Appointment.patient_id == current_user.id,
         Appointment.date < today

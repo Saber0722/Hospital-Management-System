@@ -25,7 +25,7 @@ def create_app():
     from . import models
     @login_manager.user_loader
     def load_user(user_id):
-        print(f"👤 load_user called for {user_id}")
+        print(f"load_user called for {user_id}")
         if not user_id:
             return None
         role, id_str = user_id.split("-", 1)
@@ -38,8 +38,6 @@ def create_app():
         elif role == "patient":
             return Patient.query.get(user_id)
         return None
-
-
 
     with app.app_context():
         # db.create_all() # Uncomment if you want to create tables without migrations i.e. for the first time

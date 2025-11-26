@@ -16,7 +16,7 @@ def login():
 
         # Lookup user by email for each role
         if role == 'admin':
-            user = Admin.query.filter_by(email=email).first()  # Admin uses username field
+            user = Admin.query.filter_by(email=email).first() 
         elif role == 'doctor':
             user = Doctor.query.filter_by(email=email).first()
         elif role == 'patient':

@@ -18,26 +18,17 @@ def doctor_dashboard():
 def doctor_view_appointments():
     print("DEBUG doctor login:", current_user.__class__.__name__, getattr(current_user, 'role', None))
 
-    # Only doctors can access
+    # To ensure only doctors can access
     if current_user.role != 'doctor':
         return "Access Denied", 403
 
-    # Get selected status filter from query params
     status_filter = request.args.get('status', 'All')
-
-    # Base query for doctor
     query = Appointment.query.filter_by(doctor_id=current_user.id)
-
-    # Apply filter if not 'All'
     if status_filter != 'All':
         query = query.filter(Appointment.status == status_filter)
-
-    # Fetch and order
     appointments = query.order_by(Appointment.date.asc(), Appointment.time.asc()).all()
-
     print(f"Doctor ID: {current_user.id}")
     print(f"Appointments found: {len(appointments)}")
-
     return render_template(
         'pages/doctors/view_appointments.html',
         appointments=appointments,
@@ -67,9 +58,10 @@ def doctor_update_appointment_status(appointment_id):
     appointment.status = new_status
     db.session.commit()
     flash(f"Appointment marked as {new_status}.", "success")
-
     return redirect(url_for('doctor.doctor_view_appointments'))
 
+
+# View Patients assigned to the Doctor
 @doctor_bp.route('/view_patients')
 @login_required
 def doctor_view_patients():
@@ -79,6 +71,7 @@ def doctor_view_patients():
     patients = Patient.query.filter_by(doctor_id=current_user.id).all()
     return render_template('pages/doctors/view_patients.html', patients=patients)
 
+# View Patient Medical History
 @doctor_bp.route('/patient/<int:patient_id>/history')
 @login_required
 def view_patient_history(patient_id):
@@ -92,6 +85,7 @@ def view_patient_history(patient_id):
     return render_template('pages/doctors/patient_history.html', patient=patient)
 
 
+# Set Doctor Availability
 @doctor_bp.route('/self_availability', methods=['GET', 'POST'])
 @login_required
 def doctor_self_availability():
@@ -107,11 +101,9 @@ def doctor_self_availability():
         if mode == "simple":
             doctor.availability = request.form.get("availability_simple", "")
         else:
-            # Custom: build schedule JSON
             days = request.form.getlist("day[]")
             start_times = request.form.getlist("start_time[]")
             end_times = request.form.getlist("end_time[]")
-
             schedule = []
             for d, s, e in zip(days, start_times, end_times):
                 if d and s and e:
@@ -120,7 +112,6 @@ def doctor_self_availability():
                         "start": s,
                         "end": e
                     })
-
             doctor.availability = json.dumps(schedule)
 
         db.session.commit()
@@ -146,7 +137,7 @@ def doctor_add_treatment(appointment_id):
     if appointment.doctor_id != current_user.id:
         return "Unauthorized", 403
 
-    # If a treatment already exists, load it
+    # Loading existing treatment if any
     treatment = Treatment.query.filter_by(appointment_id=appointment_id).first()
 
     return render_template(

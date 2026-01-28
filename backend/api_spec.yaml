@@ -1,0 +1,424 @@
+openapi: "3.0.0"
+info:
+  title: Hospital Management System - Backend API Spec (server-rendered)
+  version: "1.0.0"
+  description: |
+    This YAML documents the HTTP endpoints implemented in the Flask backend. Many endpoints return server-rendered HTML templates rather than JSON APIs. The spec lists paths, HTTP methods, authentication requirements, expected form/query parameters and common responses.
+
+servers:
+  - url: http://localhost:5000
+
+paths:
+  /:
+    get:
+      summary: Home page
+      description: Renders the landing page (`home.html`). Public.
+      responses:
+        "200": { description: "HTML page" }
+
+  /login:
+    get:
+      summary: Login page
+      description: Renders login form (`login.html`).
+      responses:
+        "200": { description: "HTML login page" }
+    post:
+      summary: Authenticate user
+      description: |
+        Accepts form fields `role`, `email`, `password`. Looks up user by role and email, verifies password and calls `login_user`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "302": { description: "Redirect to role-specific dashboard on success" }
+        "200": { description: "Re-render login page with flash on failure" }
+
+  /logout:
+    get:
+      summary: Logout
+      description: Logs out the current user and redirects to login.
+      responses:
+        "302": { description: "Redirect to /login" }
+
+  /admin/dashboard:
+    get:
+      summary: Admin dashboard
+      description: Renders admin dashboard template. Requires `login_required` and admin role.
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "HTML dashboard" }
+        "403": { description: "Access Denied" }
+
+  /admin/manage_doctors:
+    get:
+      summary: Manage doctors (page)
+      description: Renders doctor management page for admins.
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_doctors/add_doctor:
+    get:
+      summary: Add doctor form (GET)
+      description: Returns the HTML form populated with departments. Admin-only.
+      responses:
+        "200": { description: "HTML form" }
+    post:
+      summary: Create doctor (POST)
+      description: Creates a new doctor. Expects form fields: `name`, `email`, `password`, `department_id`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string }
+                password: { type: string }
+                department_id: { type: integer }
+      responses:
+        "302": { description: "Redirects to manage_doctors on success" }
+        "403": { description: "Access Denied" }
+
+  /admin/manage_doctors/view_doctors:
+    get:
+      summary: View doctors list
+      description: Returns an HTML page listing doctors. Optional query param `search` filters by id/name/department.
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_doctors/edit_doctor/{doctor_id}:
+    parameters:
+      - in: path
+        name: doctor_id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Edit doctor form
+      description: Returns form to edit a doctor's details. Admin-only.
+      responses:
+        "200": { description: "HTML form" }
+    post:
+      summary: Update doctor
+      description: Accepts form fields `name`, `email`, `department_id`, optional `is_blacklisted`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+      responses:
+        "302": { description: "Redirect to doctors list on success" }
+        "403": { description: "Access Denied" }
+
+  /admin/manage_doctors/delete_doctor/{doctor_id}:
+    delete:
+      summary: Delete doctor
+      description: Deletes the specified doctor (admin-only). Also accepts POST for form-based deletion.
+      parameters:
+        - in: path
+          name: doctor_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "302": { description: "Redirect after deletion" }
+
+  /admin/manage_patients:
+    get:
+      summary: Manage patients (page)
+      description: Renders patient management page for admins.
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_patients/add_patient:
+    get:
+      summary: Add patient form
+      responses:
+        "200": { description: "HTML form" }
+    post:
+      summary: Create patient
+      description: Expects `name`, `email`, `password` form fields. Admin-only.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded: {}
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_patients/view_patients:
+    get:
+      summary: View patients list
+      parameters:
+        - in: query
+          name: query
+          schema: { type: string }
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_patients/edit_patient/{patient_id}:
+    parameters:
+      - in: path
+        name: patient_id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Edit patient form
+      responses:
+        "200": { description: "HTML form" }
+    post:
+      summary: Update patient
+      description: Accepts form fields `name`, `email`, `phone`, `doctor_id`, `medical_history`, optional `is_blacklisted`.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_patients/delete_patient/{patient_id}:
+    post:
+      summary: Delete patient
+      description: Deletes patient by id (admin-only).
+      responses:
+        "302": { description: "Redirect after deletion" }
+
+  /admin/manage_departments:
+    get:
+      summary: Departments management page
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_departments/add_department:
+    get:
+      summary: Add department form
+    post:
+      summary: Create department
+      description: Expects `name`, `description` fields.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_departments/view_departments:
+    get:
+      summary: List departments
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_departments/edit_department/{department_id}:
+    parameters:
+      - in: path
+        name: department_id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Edit department form
+    post:
+      summary: Update department
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_departments/delete_department/{department_id}:
+    post:
+      summary: Delete department
+      responses:
+        "302": { description: "Redirect after deletion" }
+
+  /admin/manage_appointments:
+    get:
+      summary: Appointments management page (admin)
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_appointments/view_appointments:
+    get:
+      summary: View appointments (admin)
+      description: Returns a joined view of appointments with patient and doctor names.
+      responses:
+        "200": { description: "HTML page" }
+
+  /admin/manage_appointments/add_appointments:
+    get:
+      summary: Add appointment form
+    post:
+      summary: Create appointment
+      description: Expects form fields `patient_id`, `doctor_id`, `date` (YYYY-MM-DD), `time` (HH:MM), `status`.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_appointments/edit_appointment/{appointment_id}:
+    parameters:
+      - in: path
+        name: appointment_id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Edit appointment form
+    post:
+      summary: Update appointment
+      description: Accepts same form fields as add.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /admin/manage_appointments/delete_appointment/{appointment_id}:
+    post:
+      summary: Delete appointment
+      responses:
+        "302": { description: "Redirect after deletion" }
+
+  /doctor/dashboard:
+    get:
+      summary: Doctor dashboard
+      description: Requires login and role doctor.
+      responses:
+        "200": { description: "HTML page" }
+
+  /doctor/appointments:
+    get:
+      summary: Doctor appointments list
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+      description: Shows appointments for current doctor, optional `status` filter.
+      responses:
+        "200": { description: "HTML page" }
+
+  /doctor/appointments/update_status/{appointment_id}:
+    post:
+      summary: Update appointment status (doctor)
+      description: Accepts form field `status` (Completed, Cancelled, Booked). Must be assigned doctor.
+      responses:
+        "302": { description: "Redirect to appointments page" }
+
+  /doctor/view_patients:
+    get:
+      summary: View patients assigned to doctor
+      responses:
+        "200": { description: "HTML page" }
+
+  /doctor/patient/{patient_id}/history:
+    get:
+      summary: View a patient's medical history (doctor only)
+      parameters:
+        - in: path
+          name: patient_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: "HTML page" }
+
+  /doctor/self_availability:
+    get:
+      summary: Doctor availability form
+    post:
+      summary: Set doctor availability
+      description: Accepts either a simple availability string or structured schedule fields (`day[]`, `start_time[]`, `end_time[]`).
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /doctor/appointment/{appointment_id}/add_treatment:
+    get:
+      summary: Add treatment form for appointment
+      responses:
+        "200": { description: "HTML form" }
+
+  /doctor/appointment/{appointment_id}/save_treatment:
+    post:
+      summary: Save treatment/diagnosis
+      description: Accepts `diagnosis`, `prescription`, `treatment`, `notes`. Marks appointment as Completed.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded: {}
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /patient/dashboard:
+    get:
+      summary: Patient dashboard
+      responses:
+        "200": { description: "HTML page" }
+
+  /patient/view_appointments:
+    get:
+      summary: Patient appointments list
+      responses:
+        "200": { description: "HTML page" }
+
+  /patient/profile:
+    get:
+      summary: Patient profile form
+    post:
+      summary: Update patient profile
+      description: Accepts `name`, `email`, `phone`, `medical_history`, optional `password`.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /patient/view_doctors:
+    get:
+      summary: Search/view doctors
+      parameters:
+        - in: query
+          name: name
+          schema: { type: string }
+        - in: query
+          name: department
+          schema: { type: string }
+      responses:
+        "200": { description: "HTML page" }
+
+  /patient/book_appointment/{doctor_id}:
+    parameters:
+      - in: path
+        name: doctor_id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Book appointment form for doctor
+    post:
+      summary: Book appointment
+      description: Accepts `date` (YYYY-MM-DD) and `time` (HH:MM). Prevents double-booking.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /patient/reschedule_appointment/{appointment_id}:
+    get:
+      summary: Reschedule form
+    post:
+      summary: Reschedule appointment
+      description: Accepts `date` and `time`. Ensures new slot is available.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /patient/cancel_appointment/{appointment_id}:
+    post:
+      summary: Cancel appointment
+      description: Sets appointment.status = "Cancelled" for the patient-owned appointment.
+      responses:
+        "302": { description: "Redirect on success" }
+
+  /patient/upcoming_appointments:
+    get:
+      summary: Upcoming appointments for patient
+      responses:
+        "200": { description: "HTML page" }
+
+  /patient/past_appointments:
+    get:
+      summary: Past appointments for patient
+      responses:
+        "200": { description: "HTML page" }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+
+  schemas: {}

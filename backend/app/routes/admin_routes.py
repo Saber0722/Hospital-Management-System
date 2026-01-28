@@ -361,8 +361,8 @@ def admin_edit_appointment(appointment_id):
     if request.method == 'POST':
         appointment.patient_id = request.form['patient_id']
         appointment.doctor_id = request.form['doctor_id']
-        appointment.date = request.form['date']
-        appointment.time = request.form['time']
+        appointment.date = datetime.strptime(request.form['date'], "%Y-%m-%d").date()
+        appointment.time = datetime.strptime(request.form['time'], "%H:%M").time()
         appointment.status = request.form['status']
         try:
             db.session.commit()

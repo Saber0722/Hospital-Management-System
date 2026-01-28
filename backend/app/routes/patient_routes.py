@@ -160,7 +160,7 @@ def reschedule_appointment(appointment_id):
         db.session.commit()
 
         flash("Appointment rescheduled successfully!", "success")
-        return redirect(url_for('patient.patient_view_appointments'))
+        return redirect(url_for('patient.view_appointments'))
 
     return render_template(
         'pages/patients/reschedule_appointment.html',

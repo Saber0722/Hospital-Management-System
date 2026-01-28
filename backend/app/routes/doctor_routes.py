@@ -68,7 +68,14 @@ def doctor_view_patients():
     if current_user.role != 'doctor':
         flash("Access Denied", "danger")
         return redirect(url_for('main.index'))
-    patients = Patient.query.filter_by(doctor_id=current_user.id).all()
+    patients = (
+        db.session.query(Patient)
+        .join(Appointment, Appointment.patient_id == Patient.id)
+        .filter(Appointment.doctor_id == current_user.id)
+        .distinct()
+        .all()
+    )
+
     return render_template('pages/doctors/view_patients.html', patients=patients)
 
 # View Patient Medical History
@@ -78,11 +85,21 @@ def view_patient_history(patient_id):
     if current_user.role != 'doctor':
         flash("Access Denied", "danger")
         return redirect(url_for('main.index'))
-    patient = Patient.query.filter_by(id=patient_id, doctor_id=current_user.id).first()
-    if not patient:
+    valid_patient = (
+        db.session.query(Patient)
+        .join(Appointment, Appointment.patient_id == Patient.id)
+        .filter(
+            Patient.id == patient_id,
+            Appointment.doctor_id == current_user.id
+        )
+        .first()
+    )
+    if not valid_patient:
         flash("Patient not found or not assigned to you.", "danger")
         return redirect(url_for('doctor.doctor_view_patients'))
-    return render_template('pages/doctors/patient_history.html', patient=patient)
+
+    return render_template('pages/doctors/patient_history.html', patient=valid_patient)
+
 
 
 # Set Doctor Availability
